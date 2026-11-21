@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-app: #F8F9FA;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F1F3F4;
+    --border-hairline: #DADCE0;
+    --border-control: #747775;
+    --text-primary: #202124;
+    --text-secondary: #5F6368;
+    --accent-blue: #1A73E8;
+    --accent-blue-hover: #1557B0;
+    --accent-blue-soft: #E8F0FE;
+    --accent-blue-text: #174EA6;
+    --status-green: #137333;
+    --status-green-soft: #E6F4EA;
+    --status-red: #C5221F;
+    --status-red-soft: #FCE8E6;
+    --status-amber: #B06000;
+    --status-amber-soft: #FEF7E0;
+  }
+
+  .dark {
+    --bg-app: #131314;
+    --bg-surface: #1E1F20;
+    --bg-subtle: #282A2C;
+    --border-hairline: #3C4043;
+    --border-control: #8E918F;
+    --text-primary: #E3E3E3;
+    --text-secondary: #C4C7C5;
+    --accent-blue: #8AB4F8;
+    --accent-blue-hover: #AECBFA;
+    --accent-blue-soft: #174EA6;
+    --accent-blue-text: #D2E3FC;
+    --status-green: #81C995;
+    --status-green-soft: #0D3B1E;
+    --status-red: #F28B82;
+    --status-red-soft: #410E0B;
+    --status-amber: #FDD663;
+    --status-amber-soft: #3F2E00;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
+  }
+
+  /* R-39: Every enabled interactive control gets cursor: pointer in the base layer */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* R-32: High-contrast visible focus indicator across both themes */
+  *:focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
+  }
+}
+
+/* R-39 & R-19: Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
