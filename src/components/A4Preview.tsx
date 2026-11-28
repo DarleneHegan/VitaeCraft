@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CVData } from "@/types/cv";
+import { Language, TRANSLATIONS } from "@/lib/i18n";
 import {
   formatPeriodRange,
   getCombinedWorkExperiences,
@@ -11,35 +12,42 @@ import {
 
 interface A4PreviewProps {
   data: CVData;
+  lang: Language;
   isHydrated: boolean;
   onLoadSample: () => void;
   onFocusFirstInput: () => void;
 }
 
+interface PreviewBlock {
+  id: string;
+  node: React.ReactNode;
+}
+
+// Standard A4 dimensions at 96 DPI (210mm x 297mm)
+const A4_WIDTH = 794;
+const A4_HEIGHT = 1123;
+const PAGE_PADDING_Y = 48;
+const PAGE_PADDING_X = 53;
+const CONTENT_WIDTH = A4_WIDTH - PAGE_PADDING_X * 2; // 688px
+const MAX_CONTENT_HEIGHT = A4_HEIGHT - PAGE_PADDING_Y * 2 - 8; // 1019px with safety buffer
+
 export const A4Preview: React.FC<A4PreviewProps> = ({
   data,
+  lang,
   isHydrated,
   onLoadSample,
   onFocusFirstInput,
 }) => {
   const [zoomMode, setZoomMode] = useState<"fit" | "100">("fit");
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pages, setPages] = useState<number[][]>([[]]);
+  const [fitScale, setFitScale] = useState<number>(0.65);
 
-  if (!isHydrated) {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="w-full max-w-[210mm] mx-auto bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-8 text-center"
-      >
-        <p className="text-sm font-medium text-[var(--text-primary)]">
-          Memuat draf CV dari penyimpanan lokal browser...
-        </p>
-        <p className="text-xs text-[var(--text-secondary)] mt-1">
-          Data Anda diproses 100% di browser tanpa dikirim ke server.
-        </p>
-      </div>
-    );
-  }
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+
+  const tPreview = TRANSLATIONS[lang].preview;
+  const tCv = TRANSLATIONS[lang].cvTemplate;
 
   const isEmpty = isCVCompletelyEmpty(data);
   const contactParts = getContactParts(data);
@@ -80,386 +88,705 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
     (s) => Boolean(s.category.trim()) || Boolean(s.skills.trim())
   );
 
+  // Build atomic blocks so section headings stay attached to their first item
+  // and padding-bottom is used instead of margin-bottom to prevent margin collapse.
+  const blocks: PreviewBlock[] = [];
+  if (isHydrated && !isEmpty) {
+    // 1. HEADLINE & KONTAK
+    blocks.push({
+      id: "header",
+      node: (
+        <header className="text-center pb-3.5">
+          <h2 className="text-[20px] font-bold uppercase tracking-tight text-black break-words leading-tight">
+            {data.headline.fullName.trim() || tPreview.missingNamePlaceholder}
+          </h2>
+          {contactParts.length > 0 && (
+            <p className="text-[12.5px] text-black mt-1 break-words">
+              {contactParts.join(" | ")}
+            </p>
+          )}
+        </header>
+      ),
+    });
+
+    // 2. SUMMARY
+    if (Boolean(data.summary.trim())) {
+      blocks.push({
+        id: "summary",
+        node: (
+          <section aria-label={tCv.summary} className="pb-3.5">
+            <h3 className="text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
+              {tCv.summary}
+            </h3>
+            <p className="text-justify whitespace-pre-line break-words text-black">
+              {data.summary.trim()}
+            </p>
+          </section>
+        ),
+      });
+    }
+
+    // 3. EDUCATION
+    validEducation.forEach((edu, idx) => {
+      const period = formatPeriodRange(
+        edu.startDate,
+        edu.endDate,
+        edu.isCurrent,
+        lang
+      );
+      const isLast = idx === validEducation.length - 1;
+      blocks.push({
+        id: `edu-${edu.id}`,
+        node: (
+          <div className={isLast ? "pb-3.5" : "pb-2.5"}>
+            {idx === 0 && (
+              <h3 className="text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
+                {tCv.education}
+              </h3>
+            )}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+              <span className="font-bold text-black break-words">
+                {edu.institutionAndMajor.trim()}
+              </span>
+              {Boolean(period) && (
+                <span className="text-[12.5px] text-black shrink-0 ml-auto">
+                  {period}
+                </span>
+              )}
+            </div>
+            {Boolean(edu.gpa.trim()) && (
+              <p className="italic text-black">
+                {tCv.gpaLabel}: {edu.gpa.trim()}
+              </p>
+            )}
+            {Boolean(edu.relevantCoursework.trim()) && (
+              <p className="text-black break-words">
+                <strong className="font-bold">
+                  {tCv.relevantCourseworkLabel}{" "}
+                </strong>
+                {edu.relevantCoursework.trim()}
+              </p>
+            )}
+          </div>
+        ),
+      });
+    });
+
+    // 4. WORK EXPERIENCE (+ Merged Organization)
+    combinedWork.forEach((work, idx) => {
+      const period = formatPeriodRange(
+        work.startDate,
+        work.endDate,
+        work.isCurrent,
+        lang
+      );
+      const nonEmptyBullets = work.bullets.filter((b) => Boolean(b.trim()));
+      const isLast = idx === combinedWork.length - 1;
+      blocks.push({
+        id: `work-${work.id}`,
+        node: (
+          <div className={isLast ? "pb-3.5" : "pb-3"}>
+            {idx === 0 && (
+              <h3 className="text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
+                {tCv.workExperience}
+              </h3>
+            )}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+              <span className="font-bold text-black break-words">
+                {work.company.trim()}
+              </span>
+              {Boolean(period) && (
+                <span className="text-[12.5px] text-black shrink-0 ml-auto">
+                  {period}
+                </span>
+              )}
+            </div>
+            {Boolean(work.role.trim()) && (
+              <p className="italic text-black mb-0.5 break-words">
+                {work.role.trim()}
+              </p>
+            )}
+            {nonEmptyBullets.length > 0 && (
+              <ul className="list-disc pl-5 space-y-0.5 text-black">
+                {nonEmptyBullets.map((bullet, bIdx) => (
+                  <li key={bIdx} className="break-words">
+                    {bullet.trim()}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ),
+      });
+    });
+
+    // 5. PROJECTS
+    if (data.config.projectsEnabled && validProjects.length > 0) {
+      validProjects.forEach((proj, idx) => {
+        const period = formatPeriodRange(
+          proj.startDate,
+          proj.endDate,
+          proj.isCurrent,
+          lang
+        );
+        const nonEmptyBullets = proj.bullets.filter((b) => Boolean(b.trim()));
+        const isLast = idx === validProjects.length - 1;
+        blocks.push({
+          id: `proj-${proj.id}`,
+          node: (
+            <div className={isLast ? "pb-3.5" : "pb-2.5"}>
+              {idx === 0 && (
+                <h3 className="text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
+                  {tCv.projects}
+                </h3>
+              )}
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span className="font-bold text-black break-words">
+                  {proj.name.trim()}
+                </span>
+                {Boolean(period) && (
+                  <span className="text-[12.5px] text-black shrink-0 ml-auto">
+                    {period}
+                  </span>
+                )}
+              </div>
+              {nonEmptyBullets.length > 0 && (
+                <ul className="list-disc pl-5 space-y-0.5 mt-0.5 text-black">
+                  {nonEmptyBullets.map((bullet, bIdx) => (
+                    <li key={bIdx} className="break-words">
+                      {bullet.trim()}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ),
+        });
+      });
+    }
+
+    // 6. ORGANIZATION EXPERIENCE (Unmerged)
+    if (
+      data.config.organizationEnabled &&
+      !data.config.mergeOrganizationIntoWork &&
+      validOrgs.length > 0
+    ) {
+      validOrgs.forEach((org, idx) => {
+        const period = formatPeriodRange(
+          org.startDate,
+          org.endDate,
+          org.isCurrent,
+          lang
+        );
+        const nonEmptyBullets = org.bullets.filter((b) => Boolean(b.trim()));
+        const isLast = idx === validOrgs.length - 1;
+        blocks.push({
+          id: `org-${org.id}`,
+          node: (
+            <div className={isLast ? "pb-3.5" : "pb-3"}>
+              {idx === 0 && (
+                <h3 className="text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
+                  {tCv.organizationExperience}
+                </h3>
+              )}
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span className="font-bold text-black break-words">
+                  {org.organization.trim()}
+                </span>
+                {Boolean(period) && (
+                  <span className="text-[12.5px] text-black shrink-0 ml-auto">
+                    {period}
+                  </span>
+                )}
+              </div>
+              {Boolean(org.role.trim()) && (
+                <p className="italic text-black mb-0.5 break-words">
+                  {org.role.trim()}
+                </p>
+              )}
+              {nonEmptyBullets.length > 0 && (
+                <ul className="list-disc pl-5 space-y-0.5 text-black">
+                  {nonEmptyBullets.map((bullet, bIdx) => (
+                    <li key={bIdx} className="break-words">
+                      {bullet.trim()}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ),
+        });
+      });
+    }
+
+    // 7. COMPETITION EXPERIENCE
+    if (data.config.competitionEnabled && validComps.length > 0) {
+      validComps.forEach((comp, idx) => {
+        const isLast = idx === validComps.length - 1;
+        blocks.push({
+          id: `comp-${comp.id}`,
+          node: (
+            <div className={isLast ? "pb-3.5" : "pb-1"}>
+              {idx === 0 && (
+                <h3 className="text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
+                  {tCv.competitionExperience}
+                </h3>
+              )}
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span className="text-black break-words">
+                  {comp.achievementAndName.trim()}
+                </span>
+                {Boolean(comp.year.trim()) && (
+                  <span className="text-[12.5px] text-black shrink-0 ml-auto">
+                    {comp.year.trim()}
+                  </span>
+                )}
+              </div>
+            </div>
+          ),
+        });
+      });
+    }
+
+    // 8. CERTIFICATION
+    if (data.config.certificationEnabled && validCerts.length > 0) {
+      validCerts.forEach((cert, idx) => {
+        const label = [cert.issuer.trim(), cert.name.trim()]
+          .filter(Boolean)
+          .join(" - ");
+        const isLast = idx === validCerts.length - 1;
+        blocks.push({
+          id: `cert-${cert.id}`,
+          node: (
+            <div className={isLast ? "pb-3.5" : "pb-1"}>
+              {idx === 0 && (
+                <h3 className="text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
+                  {tCv.certification}
+                </h3>
+              )}
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span className="text-black break-words">{label}</span>
+                {Boolean(cert.date.trim()) && (
+                  <span className="text-[12.5px] text-black shrink-0 ml-auto">
+                    {cert.date.trim()}
+                  </span>
+                )}
+              </div>
+            </div>
+          ),
+        });
+      });
+    }
+
+    // 9. SKILLS
+    if (data.config.skillsEnabled && validSkills.length > 0) {
+      validSkills.forEach((skill, idx) => {
+        const isLast = idx === validSkills.length - 1;
+        blocks.push({
+          id: `skill-${skill.id}`,
+          node: (
+            <div className={isLast ? "pb-2" : "pb-1"}>
+              {idx === 0 && (
+                <h3 className="text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
+                  {tCv.skills}
+                </h3>
+              )}
+              <p className="text-black break-words">
+                {Boolean(skill.category.trim()) && (
+                  <strong className="font-bold">
+                    {skill.category.trim()}:{" "}
+                  </strong>
+                )}
+                <span>{skill.skills.trim()}</span>
+              </p>
+            </div>
+          ),
+        });
+      });
+    }
+  }
+
+  // Measure rendered block heights and split into A4 pages
+  useLayoutEffect(() => {
+    if (!isHydrated || isEmpty || blocks.length === 0) {
+      setPages((prev) =>
+        prev.length === 1 && prev[0].length === 0 ? prev : [[]]
+      );
+      setCurrentPage(1);
+      return;
+    }
+
+    const container = measureRef.current;
+    if (!container) return;
+
+    const nextPages: number[][] = [[]];
+    let currentHeight = 0;
+
+    blocks.forEach((block, index) => {
+      const el = container.querySelector(
+        `[data-block-id="${block.id}"]`
+      ) as HTMLElement | null;
+      const h = el ? el.getBoundingClientRect().height : 0;
+      const activePageBlocks = nextPages[nextPages.length - 1];
+
+      if (
+        activePageBlocks.length > 0 &&
+        currentHeight + h > MAX_CONTENT_HEIGHT
+      ) {
+        nextPages.push([index]);
+        currentHeight = h;
+      } else {
+        activePageBlocks.push(index);
+        currentHeight += h;
+      }
+    });
+
+    setPages((prev) => {
+      const prevKey = JSON.stringify(prev);
+      const nextKey = JSON.stringify(nextPages);
+      return prevKey === nextKey ? prev : nextPages;
+    });
+
+    setCurrentPage((prev) =>
+      prev > nextPages.length ? nextPages.length : prev < 1 ? 1 : prev
+    );
+  });
+
+  // Compute scale to fit A4 paper cleanly inside the preview viewport without scrolling
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0) return;
+
+      const availW = Math.max(rect.width - 16, 200);
+      const availH = rect.height;
+
+      const nextScale =
+        availH > 150
+          ? Math.min(availW / A4_WIDTH, (availH - 12) / A4_HEIGHT, 1)
+          : Math.min(availW / A4_WIDTH, 1);
+
+      setFitScale(Math.max(0.25, Number(nextScale.toFixed(4))));
+    };
+
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(el);
+    window.addEventListener("resize", updateScale);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateScale);
+    };
+  }, [isHydrated, pages.length]);
+
+  if (!isHydrated) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="w-full max-w-[210mm] mx-auto bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-8 text-center rounded-[24px]"
+      >
+        <p className="text-sm font-medium text-[var(--text-primary)]">
+          {tPreview.loadingDraft}
+        </p>
+        <p className="text-xs text-[var(--text-secondary)] mt-1">
+          {tPreview.localProcessing}
+        </p>
+      </div>
+    );
+  }
+
+  const totalPages = Math.max(1, pages.length);
+  const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const activeBlockIndices = pages[safeCurrentPage - 1] ?? [];
+  const activeScale = zoomMode === "100" ? 1 : fitScale;
+
   return (
-    <div className="flex flex-col items-center w-full">
-      {/* Preview Toolbar */}
-      <div className="w-full max-w-[794px] flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+    <div className="flex flex-col items-center w-full h-full min-h-0">
+      {/* Preview Toolbar - Calescence Capsule Bar */}
+      <div className="shrink-0 w-full max-w-[794px] flex flex-wrap items-center justify-between gap-2 mb-2.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[0_4px_14px_rgba(17,19,23,0.04)]">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-            Pratinjau Kertas A4 (Monokrom ATS)
+          <span
+            className="w-7 h-7 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0"
+            aria-hidden="true"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
           </span>
-          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-control)]">
-            1 Kolom Standar
+          <span className="font-display text-xs sm:text-sm font-bold tracking-tight text-[var(--text-primary)]">
+            {tPreview.toolbarTitle}
+          </span>
+          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--accent-lime)] text-[#111317]">
+            <svg
+              width="11"
+              height="11"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span>{tPreview.badgeOneCol}</span>
           </span>
         </div>
+
         <div
-          className="inline-flex items-center rounded-lg border border-[var(--border-control)] bg-[var(--bg-surface)] p-0.5"
+          className="inline-flex items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-1"
           role="group"
-          aria-label="Pengaturan skala tampilan kertas A4"
+          aria-label={tPreview.zoomGroupLabel}
         >
           <button
             type="button"
             onClick={() => setZoomMode("fit")}
             aria-pressed={zoomMode === "fit"}
-            className={`min-h-[36px] px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+            className={`inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 text-xs font-semibold rounded-full transition-colors ${
               zoomMode === "fit"
-                ? "bg-[#1A73E8] text-white"
-                : "text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                ? "bg-[var(--accent-blue)] text-white shadow-xs"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
-            Pas Layar
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+              <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+            </svg>
+            <span>{tPreview.fitScreen}</span>
           </button>
           <button
             type="button"
             onClick={() => setZoomMode("100")}
             aria-pressed={zoomMode === "100"}
-            className={`min-h-[36px] px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+            className={`inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 text-xs font-semibold rounded-full transition-colors ${
               zoomMode === "100"
-                ? "bg-[#1A73E8] text-white"
-                : "text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                ? "bg-[var(--accent-blue)] text-white shadow-xs"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
-            Ukuran Penuh
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              <line x1="11" y1="8" x2="11" y2="14" />
+              <line x1="8" y1="11" x2="14" y2="11" />
+            </svg>
+            <span>{tPreview.fullSize}</span>
           </button>
         </div>
       </div>
 
-      {/* A4 Sheet Canvas - Always 100% Monochrome Black on Pure White per Style Guide */}
+      {/* Off-screen Measurement Container (exact A4 content width & typography) */}
       <div
-        className={`w-full ${
-          zoomMode === "100" ? "max-w-[794px] overflow-x-auto" : "max-w-[794px]"
+        ref={measureRef}
+        aria-hidden="true"
+        className="text-[13.5px] leading-[1.42] text-black"
+        style={{
+          position: "fixed",
+          left: "-99999px",
+          top: 0,
+          width: `${CONTENT_WIDTH}px`,
+          visibility: "hidden",
+          pointerEvents: "none",
+          fontFamily: "Arial, Helvetica, Calibri, sans-serif",
+        }}
+      >
+        {blocks.map((block) => (
+          <div key={block.id} data-block-id={block.id}>
+            {block.node}
+          </div>
+        ))}
+      </div>
+
+      {/* A4 Sheet Viewport - Fits without scroll in "fit" mode */}
+      <div
+        ref={viewportRef}
+        className={`flex-1 min-h-0 w-full flex justify-center ${
+          zoomMode === "100"
+            ? "overflow-auto items-start py-1"
+            : "overflow-hidden items-center"
         }`}
       >
-        <article
-          aria-label="Kanvas pratinjau dokumen CV A4"
-          className="w-full min-h-[840px] sm:min-h-[1050px] bg-white text-black border border-[#747775] shadow-sm rounded-none p-6 sm:p-10 md:p-12 font-cv selection:bg-[#E8F0FE] selection:text-black"
+        <div
           style={{
-            fontFamily: "Arial, Helvetica, Calibri, sans-serif",
-            color: "#000000",
-            backgroundColor: "#FFFFFF",
+            width: `${A4_WIDTH * activeScale}px`,
+            height: `${A4_HEIGHT * activeScale}px`,
           }}
+          className="shrink-0 relative"
         >
-          {isEmpty ? (
-            <div className="h-full min-h-[520px] flex flex-col items-center justify-center text-center px-4 py-12 border border-dashed border-[#5F6368] bg-[#F8F9FA] text-[#202124]">
-              <h3 className="text-base font-bold text-[#202124] mb-2">
-                Kanvas Pratinjau CV Masih Kosong
-              </h3>
-              <p className="text-sm text-[#5F6368] max-w-md mb-6 leading-relaxed">
-                Anda belum mengisi kolom apa pun di panel editor. Mulai ketik
-                nama lengkap dan pengalaman Anda di panel kiri, atau muat contoh
-                CV untuk melihat tata letak A4 secara langsung.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={onFocusFirstInput}
-                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#1A73E8] hover:bg-[#1557B0] active:bg-[#174EA6] text-white text-sm font-medium transition-colors"
-                >
-                  Mulai Isi Nama Lengkap
-                </button>
-                <button
-                  type="button"
-                  onClick={onLoadSample}
-                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-white hover:bg-[#F1F3F4] active:bg-[#E8EAED] text-[#174EA6] border border-[#747775] text-sm font-medium transition-colors"
-                >
-                  Muat Contoh CV
-                </button>
+          <article
+            aria-label={`${tPreview.canvasAriaLabel} (${tPreview.pageOf(
+              safeCurrentPage,
+              totalPages
+            )})`}
+            className="bg-white text-black border border-[#9BB5DC] shadow-[0_8px_28px_rgba(17,19,23,0.09)] rounded-none overflow-hidden selection:bg-[#D0E3FF] selection:text-black"
+            style={{
+              width: `${A4_WIDTH}px`,
+              height: `${A4_HEIGHT}px`,
+              padding: `${PAGE_PADDING_Y}px ${PAGE_PADDING_X}px`,
+              transform: `scale(${activeScale})`,
+              transformOrigin: "top left",
+              fontFamily: "Arial, Helvetica, Calibri, sans-serif",
+              color: "#000000",
+              backgroundColor: "#FFFFFF",
+            }}
+          >
+            {isEmpty ? (
+              <div className="h-full flex flex-col items-center justify-center text-center px-10 py-12 rounded-[28px] border-2 border-dashed border-[#9BB5DC] bg-[#EEF4FF] text-[#111317]">
+                <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-bold bg-[#C8F82A] text-[#111317] mb-3">
+                  {tPreview.emptyBadge}
+                </span>
+                <h3 className="text-xl font-bold text-[#111317] mb-2">
+                  {tPreview.emptyTitle}
+                </h3>
+                <p className="text-sm text-[#3B4A63] max-w-md mb-6 leading-relaxed">
+                  {tPreview.emptyDesc}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={onFocusFirstInput}
+                    className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#12151C] hover:bg-[#232834] text-white text-sm font-semibold transition-colors"
+                  >
+                    {tPreview.emptyStartBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onLoadSample}
+                    className="min-h-[44px] px-6 py-2.5 rounded-full bg-[#C8F82A] hover:bg-[#B7E818] text-[#111317] text-sm font-bold transition-colors"
+                  >
+                    {tPreview.emptySampleBtn}
+                  </button>
+                </div>
               </div>
-            </div>
-          ) : (
-            <div className="space-y-4 text-[13px] sm:text-[13.5px] leading-[1.42] text-black">
-              {/* 1. HEADLINE & KONTAK */}
-              <header className="text-center pb-1">
-                <h2 className="text-lg sm:text-xl font-bold uppercase tracking-tight text-black break-words">
-                  {data.headline.fullName.trim() || "[NAMA LENGKAP BELUM DIISI]"}
-                </h2>
-                {contactParts.length > 0 && (
-                  <p className="text-xs sm:text-[12.5px] text-black mt-1 break-words">
-                    {contactParts.join(" | ")}
-                  </p>
-                )}
-              </header>
-
-              {/* 2. SUMMARY (Mandatory) */}
-              {Boolean(data.summary.trim()) && (
-                <section aria-label="Summary">
-                  <h3 className="text-[13px] sm:text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
-                    SUMMARY
-                  </h3>
-                  <p className="text-justify whitespace-pre-line break-words text-black">
-                    {data.summary.trim()}
-                  </p>
-                </section>
-              )}
-
-              {/* 3. EDUCATION */}
-              {validEducation.length > 0 && (
-                <section aria-label="Education">
-                  <h3 className="text-[13px] sm:text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
-                    EDUCATION
-                  </h3>
-                  <div className="space-y-2.5">
-                    {validEducation.map((edu) => {
-                      const period = formatPeriodRange(
-                        edu.startDate,
-                        edu.endDate,
-                        edu.isCurrent
-                      );
-                      return (
-                        <div key={edu.id}>
-                          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                            <span className="font-bold text-black break-words">
-                              {edu.institutionAndMajor.trim()}
-                            </span>
-                            {Boolean(period) && (
-                              <span className="text-xs sm:text-[12.5px] text-black shrink-0 ml-auto">
-                                {period}
-                              </span>
-                            )}
-                          </div>
-                          {Boolean(edu.gpa.trim()) && (
-                            <p className="italic text-black">
-                              GPA / IPK: {edu.gpa.trim()}
-                            </p>
-                          )}
-                          {Boolean(edu.relevantCoursework.trim()) && (
-                            <p className="text-black break-words">
-                              <strong className="font-bold">
-                                Mata kuliah relevan:{" "}
-                              </strong>
-                              {edu.relevantCoursework.trim()}
-                            </p>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
-
-              {/* 4. WORK EXPERIENCE (+ Merged Organization) */}
-              {combinedWork.length > 0 && (
-                <section aria-label="Work Experience">
-                  <h3 className="text-[13px] sm:text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
-                    WORK EXPERIENCE
-                  </h3>
-                  <div className="space-y-3">
-                    {combinedWork.map((work) => {
-                      const period = formatPeriodRange(
-                        work.startDate,
-                        work.endDate,
-                        work.isCurrent
-                      );
-                      const nonEmptyBullets = work.bullets.filter((b) =>
-                        Boolean(b.trim())
-                      );
-                      return (
-                        <div key={work.id}>
-                          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                            <span className="font-bold text-black break-words">
-                              {work.company.trim()}
-                            </span>
-                            {Boolean(period) && (
-                              <span className="text-xs sm:text-[12.5px] text-black shrink-0 ml-auto">
-                                {period}
-                              </span>
-                            )}
-                          </div>
-                          {Boolean(work.role.trim()) && (
-                            <p className="italic text-black mb-0.5 break-words">
-                              {work.role.trim()}
-                            </p>
-                          )}
-                          {nonEmptyBullets.length > 0 && (
-                            <ul className="list-disc pl-5 space-y-0.5 text-black">
-                              {nonEmptyBullets.map((bullet, idx) => (
-                                <li key={idx} className="break-words">
-                                  {bullet.trim()}
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
-
-              {/* 5. PROJECTS */}
-              {data.config.projectsEnabled && validProjects.length > 0 && (
-                <section aria-label="Projects">
-                  <h3 className="text-[13px] sm:text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
-                    PROJECTS
-                  </h3>
-                  <div className="space-y-2.5">
-                    {validProjects.map((proj) => {
-                      const period = formatPeriodRange(
-                        proj.startDate,
-                        proj.endDate,
-                        proj.isCurrent
-                      );
-                      const nonEmptyBullets = proj.bullets.filter((b) =>
-                        Boolean(b.trim())
-                      );
-                      return (
-                        <div key={proj.id}>
-                          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                            <span className="font-bold text-black break-words">
-                              {proj.name.trim()}
-                            </span>
-                            {Boolean(period) && (
-                              <span className="text-xs sm:text-[12.5px] text-black shrink-0 ml-auto">
-                                {period}
-                              </span>
-                            )}
-                          </div>
-                          {nonEmptyBullets.length > 0 && (
-                            <ul className="list-disc pl-5 space-y-0.5 mt-0.5 text-black">
-                              {nonEmptyBullets.map((bullet, idx) => (
-                                <li key={idx} className="break-words">
-                                  {bullet.trim()}
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
-
-              {/* 6. ORGANIZATION EXPERIENCE (Unmerged) */}
-              {data.config.organizationEnabled &&
-                !data.config.mergeOrganizationIntoWork &&
-                validOrgs.length > 0 && (
-                  <section aria-label="Organization Experience">
-                    <h3 className="text-[13px] sm:text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
-                      ORGANIZATION EXPERIENCE
-                    </h3>
-                    <div className="space-y-3">
-                      {validOrgs.map((org) => {
-                        const period = formatPeriodRange(
-                          org.startDate,
-                          org.endDate,
-                          org.isCurrent
-                        );
-                        const nonEmptyBullets = org.bullets.filter((b) =>
-                          Boolean(b.trim())
-                        );
-                        return (
-                          <div key={org.id}>
-                            <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                              <span className="font-bold text-black break-words">
-                                {org.organization.trim()}
-                              </span>
-                              {Boolean(period) && (
-                                <span className="text-xs sm:text-[12.5px] text-black shrink-0 ml-auto">
-                                  {period}
-                                </span>
-                              )}
-                            </div>
-                            {Boolean(org.role.trim()) && (
-                              <p className="italic text-black mb-0.5 break-words">
-                                {org.role.trim()}
-                              </p>
-                            )}
-                            {nonEmptyBullets.length > 0 && (
-                              <ul className="list-disc pl-5 space-y-0.5 text-black">
-                                {nonEmptyBullets.map((bullet, idx) => (
-                                  <li key={idx} className="break-words">
-                                    {bullet.trim()}
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
-
-              {/* 7. COMPETITION EXPERIENCE */}
-              {data.config.competitionEnabled && validComps.length > 0 && (
-                <section aria-label="Competition Experience">
-                  <h3 className="text-[13px] sm:text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
-                    COMPETITION EXPERIENCE
-                  </h3>
-                  <div className="space-y-1">
-                    {validComps.map((comp) => (
-                      <div
-                        key={comp.id}
-                        className="flex flex-wrap items-baseline justify-between gap-x-4"
-                      >
-                        <span className="text-black break-words">
-                          {comp.achievementAndName.trim()}
-                        </span>
-                        {Boolean(comp.year.trim()) && (
-                          <span className="text-xs sm:text-[12.5px] text-black shrink-0 ml-auto">
-                            {comp.year.trim()}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {/* 8. CERTIFICATION */}
-              {data.config.certificationEnabled && validCerts.length > 0 && (
-                <section aria-label="Certification">
-                  <h3 className="text-[13px] sm:text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
-                    CERTIFICATION
-                  </h3>
-                  <div className="space-y-1">
-                    {validCerts.map((cert) => {
-                      const label = [cert.issuer.trim(), cert.name.trim()]
-                        .filter(Boolean)
-                        .join(" - ");
-                      return (
-                        <div
-                          key={cert.id}
-                          className="flex flex-wrap items-baseline justify-between gap-x-4"
-                        >
-                          <span className="text-black break-words">{label}</span>
-                          {Boolean(cert.date.trim()) && (
-                            <span className="text-xs sm:text-[12.5px] text-black shrink-0 ml-auto">
-                              {cert.date.trim()}
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
-
-              {/* 9. SKILLS */}
-              {data.config.skillsEnabled && validSkills.length > 0 && (
-                <section aria-label="Skills">
-                  <h3 className="text-[13px] sm:text-[13.5px] font-bold uppercase border-b border-black pb-0.5 mb-1.5 text-black">
-                    SKILLS
-                  </h3>
-                  <div className="space-y-1">
-                    {validSkills.map((skill) => (
-                      <p key={skill.id} className="text-black break-words">
-                        {Boolean(skill.category.trim()) && (
-                          <strong className="font-bold">
-                            {skill.category.trim()}:{" "}
-                          </strong>
-                        )}
-                        <span>{skill.skills.trim()}</span>
-                      </p>
-                    ))}
-                  </div>
-                </section>
-              )}
-            </div>
-          )}
-        </article>
+            ) : (
+              <div className="text-[13.5px] leading-[1.42] text-black">
+                {activeBlockIndices.map((blockIdx) => {
+                  const block = blocks[blockIdx];
+                  if (!block) return null;
+                  return <div key={block.id}>{block.node}</div>;
+                })}
+              </div>
+            )}
+          </article>
+        </div>
       </div>
+
+      {/* Pagination Controls (shown when CV spans 2 or more A4 pages) */}
+      {!isEmpty && totalPages > 1 && (
+        <nav
+          aria-label={tPreview.paginationAriaLabel}
+          className="shrink-0 mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[0_4px_14px_rgba(17,19,23,0.05)]"
+        >
+          <button
+            type="button"
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            disabled={safeCurrentPage <= 1}
+            aria-label={tPreview.prevPage}
+            className="inline-flex items-center gap-1 min-h-[32px] px-3 py-1 rounded-full text-xs font-semibold bg-[var(--bg-subtle)] hover:bg-[var(--border-hairline)] text-[var(--text-primary)] disabled:opacity-40 transition-colors"
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            <span className="hidden sm:inline">{tPreview.prevPage}</span>
+          </button>
+
+          <div className="flex items-center gap-1 px-1">
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+              (pageNum) => (
+                <button
+                  key={pageNum}
+                  type="button"
+                  onClick={() => setCurrentPage(pageNum)}
+                  aria-current={
+                    pageNum === safeCurrentPage ? "page" : undefined
+                  }
+                  className={`min-w-[32px] h-[32px] px-2 rounded-full text-xs font-bold transition-colors ${
+                    pageNum === safeCurrentPage
+                      ? "bg-[var(--accent-blue)] text-white shadow-xs"
+                      : "bg-transparent hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              )
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            disabled={safeCurrentPage >= totalPages}
+            aria-label={tPreview.nextPage}
+            className="inline-flex items-center gap-1 min-h-[32px] px-3 py-1 rounded-full text-xs font-semibold bg-[var(--bg-subtle)] hover:bg-[var(--border-hairline)] text-[var(--text-primary)] disabled:opacity-40 transition-colors"
+          >
+            <span className="hidden sm:inline">{tPreview.nextPage}</span>
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+
+          <span className="text-[11px] font-semibold text-[var(--text-secondary)] pl-1.5 pr-1 border-l border-[var(--border-hairline)]">
+            {tPreview.pageOf(safeCurrentPage, totalPages)}
+          </span>
+        </nav>
+      )}
     </div>
   );
 };

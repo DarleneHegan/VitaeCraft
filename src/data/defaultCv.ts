@@ -1,19 +1,5 @@
 import { CVData, ValidationErrors, WorkExperienceItem } from "@/types/cv";
-
-const MONTH_NAMES_SHORT = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "Mei",
-  "Jun",
-  "Jul",
-  "Agu",
-  "Sep",
-  "Okt",
-  "Nov",
-  "Des",
-];
+import { Language, TRANSLATIONS } from "@/lib/i18n";
 
 /**
  * Format YYYY-MM month strings and an isCurrent flag into an ATS-friendly date range.
@@ -21,8 +7,10 @@ const MONTH_NAMES_SHORT = [
 export function formatPeriodRange(
   startDate: string,
   endDate: string,
-  isCurrent: boolean
+  isCurrent: boolean,
+  lang: Language = "id"
 ): string {
+  const { monthsShort, present } = TRANSLATIONS[lang].cvTemplate;
   const formatSingle = (val: string): string => {
     const trimmed = val.trim();
     if (!trimmed) return "";
@@ -30,12 +18,12 @@ export function formatPeriodRange(
     if (!match) return trimmed;
     const year = match[1];
     const monthIdx = Number(match[2]) - 1;
-    const monthLabel = MONTH_NAMES_SHORT[monthIdx];
+    const monthLabel = monthsShort[monthIdx];
     return monthLabel ? `${monthLabel} ${year}` : trimmed;
   };
 
   const startFormatted = formatSingle(startDate);
-  const endFormatted = isCurrent ? "Present" : formatSingle(endDate);
+  const endFormatted = isCurrent ? present : formatSingle(endDate);
 
   if (startFormatted && endFormatted) {
     return `${startFormatted} - ${endFormatted}`;
@@ -243,23 +231,138 @@ export const SAMPLE_CV_DATA: CVData = {
   },
 };
 
-export function validateCVData(data: CVData): {
+export const SAMPLE_CV_DATA_EN: CVData = {
+  headline: {
+    fullName: "DARLENE HEGAN PRAWIRA",
+    phone: "+62 813-8000-0000",
+    email: "darlene.prawira@binus.ac.id",
+    linkedin: "linkedin.com/in/darlenehegan",
+    portfolio: "github.com/darlenehegan",
+  },
+  summary:
+    "Final-year Computer Science student at Binus University focused on data analytics, software engineering, and banking operations automation. Experienced in processing large-scale transaction datasets using SQL, Python, and Power BI to deliver actionable business reports.",
+  education: [
+    {
+      id: "edu-sample-1",
+      institutionAndMajor: "Binus University - B.S. in Computer Science",
+      startDate: "2023-08",
+      endDate: "",
+      isCurrent: true,
+      gpa: "3.88 / 4.00",
+      relevantCoursework:
+        "Data Structures, Database Systems, Software Engineering, Machine Learning",
+    },
+  ],
+  workExperience: [
+    {
+      id: "work-sample-1",
+      company: "PT Bank CIMB Niaga Tbk",
+      role: "Operational & Data Analytics Intern",
+      startDate: "2026-05",
+      endDate: "",
+      isCurrent: true,
+      bullets: [
+        "Managed daily branch operations and automated transaction data reconciliation reports using SQL queries and Excel macros.",
+        "Designed a customer service SLA monitoring dashboard in Power BI that reduced weekly team report compilation time from 4 hours to 30 minutes.",
+      ],
+    },
+  ],
+  projects: [
+    {
+      id: "proj-sample-1",
+      name: "NLP-Based Customer Complaint Classification System",
+      startDate: "2026-01",
+      endDate: "2026-04",
+      isCurrent: false,
+      bullets: [
+        "Built an Indonesian text classification pipeline using Python and scikit-learn to categorize 12,000 support tickets into 6 priority levels.",
+        "Developed an internal Next.js web interface for the operations team to review incoming ticket predictions.",
+      ],
+    },
+  ],
+  organizationExperience: [
+    {
+      id: "org-sample-1",
+      organization: "Google Developer Groups on Campus (GDGoC) Binus",
+      role: "Core Team - Data & Machine Learning Track",
+      startDate: "2024-09",
+      endDate: "2025-08",
+      isCurrent: false,
+      bullets: [
+        "Authored technical workshop modules on data processing and model evaluation for student community members.",
+        "Facilitated weekly code clinic sessions and reviewed capstone projects for study jam participants.",
+      ],
+    },
+  ],
+  competitionExperience: [
+    {
+      id: "comp-sample-1",
+      achievementAndName:
+        "Top 10 National Finalist - Gemastik Data Analytics Competition",
+      year: "2025",
+    },
+  ],
+  certifications: [
+    {
+      id: "cert-sample-1",
+      issuer: "Google Cloud",
+      name: "Associate Cloud Engineer Certification",
+      date: "Nov 2025",
+    },
+  ],
+  skills: [
+    {
+      id: "skill-sample-1",
+      category: "Data Analysis",
+      skills:
+        "SQL (PostgreSQL, BigQuery), Microsoft Excel, Power BI, Looker Studio, Python (Pandas, NumPy)",
+    },
+    {
+      id: "skill-sample-2",
+      category: "Software Engineering",
+      skills: "TypeScript, Next.js, React, Git, REST API, Docker",
+    },
+    {
+      id: "skill-sample-3",
+      category: "Soft Skills",
+      skills:
+        "Technical Communication, Structured Problem Solving, Cross-Functional Collaboration",
+    },
+  ],
+  config: {
+    projectsEnabled: true,
+    organizationEnabled: true,
+    mergeOrganizationIntoWork: false,
+    competitionEnabled: true,
+    certificationEnabled: true,
+    skillsEnabled: true,
+  },
+};
+
+export function getSampleCVData(lang: Language): CVData {
+  return lang === "en" ? SAMPLE_CV_DATA_EN : SAMPLE_CV_DATA;
+}
+
+export function validateCVData(
+  data: CVData,
+  lang: Language = "id"
+): {
   isValid: boolean;
   errors: ValidationErrors;
   missingMessages: string[];
 } {
+  const v = TRANSLATIONS[lang].validation;
   const errors: ValidationErrors = {};
   const missingMessages: string[] = [];
 
   if (!data.headline.fullName.trim()) {
-    errors.fullName = "Nama lengkap wajib diisi sebelum mengunduh CV.";
-    missingMessages.push("Nama Lengkap pada bagian Headline & Kontak");
+    errors.fullName = v.fullNameRequired;
+    missingMessages.push(v.fullNameMissing);
   }
 
   if (!data.summary.trim()) {
-    errors.summary =
-      "Ringkasan profil (Summary) wajib diisi sebelum mengunduh CV.";
-    missingMessages.push("Summary (Ringkasan Profil)");
+    errors.summary = v.summaryRequired;
+    missingMessages.push(v.summaryMissing);
   }
 
   const educationItems: Record<string, { institutionAndMajor?: string }> = {};
@@ -271,16 +374,15 @@ export function validateCVData(data: CVData): {
       validEduCount += 1;
     } else {
       educationItems[item.id] = {
-        institutionAndMajor: "Nama institusi dan jurusan wajib diisi.",
+        institutionAndMajor: v.eduInstRequired,
       };
     }
   });
 
   if (validEduCount === 0) {
-    errors.education =
-      "Minimal 1 riwayat pendidikan (Nama Institusi & Jurusan) wajib diisi.";
+    errors.education = v.eduMinOne;
     errors.educationItems = educationItems;
-    missingMessages.push("Minimal 1 Education (Nama Institusi & Jurusan)");
+    missingMessages.push(v.eduMissing);
   }
 
   const workItems: Record<string, { company?: string; role?: string }> = {};
@@ -293,17 +395,16 @@ export function validateCVData(data: CVData): {
       validWorkCount += 1;
     } else {
       workItems[item.id] = {
-        company: !hasCompany ? "Nama perusahaan wajib diisi." : undefined,
-        role: !hasRole ? "Jabatan atau role wajib diisi." : undefined,
+        company: !hasCompany ? v.workCompanyRequired : undefined,
+        role: !hasRole ? v.workRoleRequired : undefined,
       };
     }
   });
 
   if (validWorkCount === 0) {
-    errors.workExperience =
-      "Minimal 1 pengalaman kerja (Nama Perusahaan dan Jabatan) wajib diisi.";
+    errors.workExperience = v.workMinOne;
     errors.workItems = workItems;
-    missingMessages.push("Minimal 1 Work Experience (Nama Perusahaan & Jabatan)");
+    missingMessages.push(v.workMissing);
   }
 
   return {
@@ -441,12 +542,13 @@ export function getCombinedWorkExperiences(data: CVData): WorkExperienceItem[] {
 
 export function getFormattedFileName(
   fullName: string,
-  ext: "pdf" | "docx"
+  ext: "pdf" | "docx",
+  lang: Language = "id"
 ): string {
   const sanitized = fullName
     .trim()
     .replace(/[<>:"/\\|?*]+/g, "")
     .replace(/\s+/g, " ");
-  const namePart = sanitized || "Kandidat";
+  const namePart = sanitized || TRANSLATIONS[lang].cvTemplate.candidateFallback;
   return `CV - ${namePart}.${ext}`;
 }

@@ -6,9 +6,11 @@ import {
   OptionalSectionsConfig,
   ValidationErrors,
 } from "@/types/cv";
+import { Language, TRANSLATIONS, Translations } from "@/lib/i18n";
 
 interface CVEditorProps {
   data: CVData;
+  lang: Language;
   onChange: React.Dispatch<React.SetStateAction<CVData>>;
   errors: ValidationErrors;
   showValidationErrors: boolean;
@@ -19,6 +21,120 @@ function createId(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
+const TrashIcon: React.FC = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M3 6h18" />
+    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+    <line x1="10" y1="11" x2="10" y2="17" />
+    <line x1="14" y1="11" x2="14" y2="17" />
+  </svg>
+);
+
+const PlusIcon: React.FC = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <line x1="12" y1="5" x2="12" y2="19" />
+    <line x1="5" y1="12" x2="19" y2="12" />
+  </svg>
+);
+
+const SectionIcon: React.FC<{ id: string }> = ({ id }) => {
+  switch (id) {
+    case "section-headline":
+      return (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+      );
+    case "section-summary":
+      return (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="16" y1="13" x2="8" y2="13" />
+          <line x1="16" y1="17" x2="8" y2="17" />
+        </svg>
+      );
+    case "section-education":
+      return (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+        </svg>
+      );
+    case "section-work":
+      return (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect width="20" height="14" x="2" y="7" rx="2" ry="2" />
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+        </svg>
+      );
+    case "section-projects":
+      return (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+        </svg>
+      );
+    case "section-organization":
+      return (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      );
+    case "section-competition":
+      return (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+        </svg>
+      );
+    case "section-certification":
+      return (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="6" />
+          <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+        </svg>
+      );
+    default:
+      return (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 17 12 22 22 17" />
+          <polyline points="2 12 12 17 22 12" />
+        </svg>
+      );
+  }
+};
+
 interface PeriodRangeFieldsProps {
   idPrefix: string;
   startDate: string;
@@ -28,6 +144,7 @@ interface PeriodRangeFieldsProps {
   onEndChange: (val: string) => void;
   onCurrentChange: (checked: boolean) => void;
   inputClass: string;
+  labels: Translations["editor"]["period"];
 }
 
 const PeriodRangeFields: React.FC<PeriodRangeFieldsProps> = ({
@@ -39,6 +156,7 @@ const PeriodRangeFields: React.FC<PeriodRangeFieldsProps> = ({
   onEndChange,
   onCurrentChange,
   inputClass,
+  labels,
 }) => {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
@@ -47,7 +165,7 @@ const PeriodRangeFields: React.FC<PeriodRangeFieldsProps> = ({
           htmlFor={`${idPrefix}-start`}
           className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
         >
-          Bulan & Tahun Mulai
+          {labels.startLabel}
         </label>
         <input
           id={`${idPrefix}-start`}
@@ -63,7 +181,7 @@ const PeriodRangeFields: React.FC<PeriodRangeFieldsProps> = ({
           htmlFor={`${idPrefix}-end`}
           className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
         >
-          Bulan & Tahun Selesai
+          {labels.endLabel}
         </label>
         <input
           id={`${idPrefix}-end`}
@@ -81,16 +199,16 @@ const PeriodRangeFields: React.FC<PeriodRangeFieldsProps> = ({
       <div className="sm:col-span-4">
         <label
           htmlFor={`${idPrefix}-current`}
-          className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-control)] text-xs font-medium text-[var(--text-primary)]"
+          className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-2xl bg-[var(--bg-input)] border border-[var(--border-control)] text-xs font-semibold text-[var(--text-primary)]"
         >
           <input
             id={`${idPrefix}-current`}
             type="checkbox"
             checked={isCurrent}
             onChange={(e) => onCurrentChange(e.target.checked)}
-            className="w-4 h-4 rounded accent-[#1A73E8] border border-[var(--border-control)]"
+            className="w-4 h-4 rounded accent-[var(--accent-blue)] border border-[var(--border-control)]"
           />
-          <span>Masih berlangsung (Present)</span>
+          <span>{labels.currentLabel}</span>
         </label>
       </div>
     </div>
@@ -99,12 +217,14 @@ const PeriodRangeFields: React.FC<PeriodRangeFieldsProps> = ({
 
 export const CVEditor: React.FC<CVEditorProps> = ({
   data,
+  lang,
   onChange,
   errors,
   showValidationErrors,
   fullNameInputRef,
 }) => {
   const [activeSection, setActiveSection] = useState<string>("section-headline");
+  const t = TRANSLATIONS[lang].editor;
 
   const updateHeadline = (field: keyof CVData["headline"], value: string) => {
     onChange((prev) => ({
@@ -129,21 +249,18 @@ export const CVEditor: React.FC<CVEditorProps> = ({
     }));
   };
 
-  // Status edge logic (R-01, R-31, R-37): left 4px stripe marks real state only
+  // Clean Calescence widget card border & active state highlight
   const getSectionBorderClass = (
     sectionId: string,
     options?: { hasError?: boolean; isMandatoryComplete?: boolean }
   ): string => {
     if (showValidationErrors && options?.hasError) {
-      return "border-l-4 border-l-[var(--status-red)]";
+      return "border-[var(--status-red)] ring-2 ring-[var(--status-red)]/20";
     }
     if (activeSection === sectionId) {
-      return "border-l-4 border-l-[var(--accent-blue)]";
+      return "border-[var(--accent-blue)] ring-2 ring-[var(--accent-blue)]/20";
     }
-    if (options?.isMandatoryComplete) {
-      return "border-l-4 border-l-[var(--status-green)]";
-    }
-    return "";
+    return "border-[var(--border-hairline)]";
   };
 
   const isHeadlineComplete = Boolean(data.headline.fullName.trim());
@@ -160,126 +277,21 @@ export const CVEditor: React.FC<CVEditorProps> = ({
     : 0;
 
   const inputBaseClass =
-    "w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-control)] focus:border-[var(--accent-blue)] focus:ring-1 focus:ring-[var(--accent-blue)] text-sm transition-colors";
+    "w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-[var(--bg-input)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/75 border border-[var(--border-control)] focus:border-[var(--accent-blue)] focus:ring-2 focus:ring-[var(--accent-blue)]/20 text-sm font-medium transition-colors";
 
   const chipAddButtonClass =
-    "inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)] hover:opacity-90 active:opacity-80 text-xs font-semibold border border-[var(--border-control)] transition-opacity";
+    "inline-flex items-center gap-1.5 min-h-[42px] px-5 py-2 rounded-full bg-[#12151C] text-[var(--accent-lime)] hover:bg-[#232834] active:opacity-90 text-xs font-bold shadow-xs transition-colors";
 
   const deleteButtonClass =
-    "inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 py-2 rounded-lg text-[var(--status-red)] bg-[var(--bg-surface)] hover:bg-[var(--status-red-soft)] active:opacity-80 border border-[var(--border-control)] text-xs font-medium transition-colors";
+    "inline-flex items-center justify-center w-10 h-10 rounded-full text-[var(--status-red)] bg-[var(--bg-input)] hover:bg-[var(--status-red-soft)] active:opacity-80 border border-[var(--border-control)] transition-colors shrink-0";
 
   return (
-    <div className="space-y-6">
-      {/* Quick Jump Section Navigation */}
-      <nav
-        aria-label="Navigasi cepat bagian form CV"
-        className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-3"
-      >
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-semibold text-[var(--text-secondary)]">
-            Urutan Standar Bagian CV
-          </span>
-          <span className="text-xs text-[var(--text-secondary)]">
-            4 Wajib, 5 Opsional
-          </span>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {[
-            {
-              id: "section-headline",
-              label: "1. Headline",
-              mandatory: true,
-              done: isHeadlineComplete,
-              err: Boolean(errors.fullName),
-            },
-            {
-              id: "section-summary",
-              label: "2. Summary",
-              mandatory: true,
-              done: isSummaryComplete,
-              err: Boolean(errors.summary),
-            },
-            {
-              id: "section-education",
-              label: "3. Education",
-              mandatory: true,
-              done: isEducationComplete,
-              err: Boolean(errors.education),
-            },
-            {
-              id: "section-work",
-              label: "4. Work Exp",
-              mandatory: true,
-              done: isWorkComplete,
-              err: Boolean(errors.workExperience),
-            },
-            {
-              id: "section-projects",
-              label: "5. Projects",
-              mandatory: false,
-              enabled: data.config.projectsEnabled,
-            },
-            {
-              id: "section-organization",
-              label: "6. Organization",
-              mandatory: false,
-              enabled: data.config.organizationEnabled,
-            },
-            {
-              id: "section-competition",
-              label: "7. Competition",
-              mandatory: false,
-              enabled: data.config.competitionEnabled,
-            },
-            {
-              id: "section-certification",
-              label: "8. Certification",
-              mandatory: false,
-              enabled: data.config.certificationEnabled,
-            },
-            {
-              id: "section-skills",
-              label: "9. Skills",
-              mandatory: false,
-              enabled: data.config.skillsEnabled,
-            },
-          ].map((item) => {
-            const hasErr = showValidationErrors && item.err;
-            return (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={() => setActiveSection(item.id)}
-                className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-                  hasErr
-                    ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
-                    : item.mandatory && item.done
-                    ? "bg-[var(--status-green-soft)] text-[var(--status-green)] border-[var(--border-control)]"
-                    : "bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-control)] hover:bg-[var(--accent-blue-soft)] hover:text-[var(--accent-blue-text)]"
-                }`}
-              >
-                <span>{item.label}</span>
-                {hasErr && (
-                  <span className="font-bold" aria-label="Belum lengkap">
-                    !
-                  </span>
-                )}
-                {!hasErr && item.mandatory && item.done && (
-                  <span className="font-bold" aria-label="Sudah terisi">
-                    ✓
-                  </span>
-                )}
-              </a>
-            );
-          })}
-        </div>
-      </nav>
-
+    <div className="space-y-5">
       {/* 1. HEADLINE & KONTAK (Wajib - 2-Column Metadata Grid) */}
       <section
         id="section-headline"
         onFocusCapture={() => setActiveSection("section-headline")}
-        className={`bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-5 sm:p-6 transition-colors ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-headline",
           {
             hasError: Boolean(errors.fullName),
@@ -288,29 +300,33 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
-          <div>
-            <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
-              1. Headline & Kontak
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-              Nama dirender rata tengah huruf kapital tebal. Hanya kontak yang
-              diisi yang akan ditampilkan dengan pemisah garis vertikal.
-            </p>
+          <div className="flex items-start gap-3">
+            <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0 mt-0.5">
+              <SectionIcon id="section-headline" />
+            </span>
+            <div>
+              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+                {t.headline.title}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                {t.headline.desc}
+              </p>
+            </div>
           </div>
           <span
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
+            className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
               showValidationErrors && errors.fullName
                 ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
                 : isHeadlineComplete
-                ? "bg-[var(--status-green-soft)] text-[var(--status-green)] border-[var(--border-control)]"
-                : "bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-control)]"
+                ? "bg-[var(--accent-lime)] text-[#111317]"
+                : "bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]"
             }`}
           >
             {showValidationErrors && errors.fullName
-              ? "Wajib: Belum Lengkap"
+              ? t.badges.requiredIncomplete
               : isHeadlineComplete
-              ? "Wajib: Lengkap"
-              : "Wajib"}
+              ? t.badges.requiredComplete
+              : t.badges.required}
           </span>
         </div>
 
@@ -320,7 +336,8 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               htmlFor="input-fullName"
               className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
             >
-              Nama Lengkap <span className="text-[var(--status-red)]">*</span>
+              {t.headline.fullNameLabel}{" "}
+              <span className="text-[var(--status-red)]">*</span>
             </label>
             <input
               ref={fullNameInputRef}
@@ -328,7 +345,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               type="text"
               value={data.headline.fullName}
               onChange={(e) => updateHeadline("fullName", e.target.value)}
-              placeholder="Contoh: Darlene Hegan Prawira"
+              placeholder={t.headline.fullNamePlaceholder}
               aria-required="true"
               aria-invalid={Boolean(showValidationErrors && errors.fullName)}
               aria-describedby={
@@ -348,7 +365,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 role="alert"
                 className="mt-1.5 text-xs font-semibold text-[var(--status-red)]"
               >
-                Peringatan: {errors.fullName}
+                {t.warningPrefix} {errors.fullName}
               </p>
             )}
           </div>
@@ -359,14 +376,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 htmlFor="input-phone"
                 className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
               >
-                No. HP / WhatsApp (Opsional)
+                {t.headline.phoneLabel}
               </label>
               <input
                 id="input-phone"
                 type="tel"
                 value={data.headline.phone}
                 onChange={(e) => updateHeadline("phone", e.target.value)}
-                placeholder="Contoh: +62 813-8000-0000"
+                placeholder={t.headline.phonePlaceholder}
                 className={inputBaseClass}
               />
             </div>
@@ -376,14 +393,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 htmlFor="input-email"
                 className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
               >
-                Alamat Email (Opsional)
+                {t.headline.emailLabel}
               </label>
               <input
                 id="input-email"
                 type="email"
                 value={data.headline.email}
                 onChange={(e) => updateHeadline("email", e.target.value)}
-                placeholder="Contoh: nama@email.com"
+                placeholder={t.headline.emailPlaceholder}
                 className={inputBaseClass}
               />
             </div>
@@ -393,14 +410,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 htmlFor="input-linkedin"
                 className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
               >
-                URL LinkedIn (Opsional)
+                {t.headline.linkedinLabel}
               </label>
               <input
                 id="input-linkedin"
                 type="text"
                 value={data.headline.linkedin}
                 onChange={(e) => updateHeadline("linkedin", e.target.value)}
-                placeholder="Contoh: linkedin.com/in/username"
+                placeholder={t.headline.linkedinPlaceholder}
                 className={inputBaseClass}
               />
             </div>
@@ -410,14 +427,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 htmlFor="input-portfolio"
                 className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
               >
-                Portfolio / GitHub / Website (Opsional)
+                {t.headline.portfolioLabel}
               </label>
               <input
                 id="input-portfolio"
                 type="text"
                 value={data.headline.portfolio}
                 onChange={(e) => updateHeadline("portfolio", e.target.value)}
-                placeholder="Contoh: github.com/username"
+                placeholder={t.headline.portfolioPlaceholder}
                 className={inputBaseClass}
               />
             </div>
@@ -429,7 +446,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-summary"
         onFocusCapture={() => setActiveSection("section-summary")}
-        className={`bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-5 sm:p-6 transition-colors ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-summary",
           {
             hasError: Boolean(errors.summary),
@@ -438,28 +455,33 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
-          <div>
-            <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
-              2. Summary
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-              Ringkasan profil profesional wajib diisi dalam satu paragraf padat.
-            </p>
+          <div className="flex items-start gap-3">
+            <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0 mt-0.5">
+              <SectionIcon id="section-summary" />
+            </span>
+            <div>
+              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+                {t.summary.title}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                {t.summary.desc}
+              </p>
+            </div>
           </div>
           <span
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
+            className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
               showValidationErrors && errors.summary
                 ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
                 : isSummaryComplete
-                ? "bg-[var(--status-green-soft)] text-[var(--status-green)] border-[var(--border-control)]"
-                : "bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-control)]"
+                ? "bg-[var(--accent-lime)] text-[#111317]"
+                : "bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]"
             }`}
           >
             {showValidationErrors && errors.summary
-              ? "Wajib: Belum Lengkap"
+              ? t.badges.requiredIncomplete
               : isSummaryComplete
-              ? "Wajib: Lengkap"
-              : "Wajib"}
+              ? t.badges.requiredComplete
+              : t.badges.required}
           </span>
         </div>
 
@@ -469,11 +491,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               htmlFor="input-summary"
               className="block text-xs font-semibold text-[var(--text-primary)]"
             >
-              Ringkasan Profil Profesional{" "}
+              {t.summary.label}{" "}
               <span className="text-[var(--status-red)]">*</span>
             </label>
             <span className="text-xs text-[var(--text-secondary)]">
-              {summaryWordCount} kata (disarankan 30-70 kata)
+              {t.summary.wordCount(summaryWordCount)}
             </span>
           </div>
           <textarea
@@ -483,7 +505,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             onChange={(e) =>
               onChange((prev) => ({ ...prev, summary: e.target.value }))
             }
-            placeholder="Tuliskan latar belakang pendidikan atau bidang keahlian utama, fokus peran yang dilamar, serta perangkat atau metode yang Anda kuasai..."
+            placeholder={t.summary.placeholder}
             aria-required="true"
             aria-invalid={Boolean(showValidationErrors && errors.summary)}
             aria-describedby={
@@ -501,7 +523,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               role="alert"
               className="mt-1.5 text-xs font-semibold text-[var(--status-red)]"
             >
-              Peringatan: {errors.summary}
+              {t.warningPrefix} {errors.summary}
             </p>
           )}
         </div>
@@ -511,7 +533,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-education"
         onFocusCapture={() => setActiveSection("section-education")}
-        className={`bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-5 sm:p-6 transition-colors ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-education",
           {
             hasError: Boolean(errors.education),
@@ -520,29 +542,33 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
-          <div>
-            <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
-              3. Education
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-              Riwayat pendidikan formal. Minimal 1 institusi dan jurusan wajib
-              diisi.
-            </p>
+          <div className="flex items-start gap-3">
+            <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0 mt-0.5">
+              <SectionIcon id="section-education" />
+            </span>
+            <div>
+              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+                {t.education.title}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                {t.education.desc}
+              </p>
+            </div>
           </div>
           <span
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
+            className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
               showValidationErrors && errors.education
                 ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
                 : isEducationComplete
-                ? "bg-[var(--status-green-soft)] text-[var(--status-green)] border-[var(--border-control)]"
-                : "bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-control)]"
+                ? "bg-[var(--accent-lime)] text-[#111317]"
+                : "bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]"
             }`}
           >
             {showValidationErrors && errors.education
-              ? "Wajib: Belum Lengkap"
+              ? t.badges.requiredIncomplete
               : isEducationComplete
-              ? "Wajib: Lengkap"
-              : "Wajib"}
+              ? t.badges.requiredComplete
+              : t.badges.required}
           </span>
         </div>
 
@@ -551,7 +577,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             role="alert"
             className="mb-4 p-3 rounded-lg bg-[var(--status-red-soft)] border border-[var(--status-red)] text-xs font-semibold text-[var(--status-red)]"
           >
-            Peringatan: {errors.education}
+            {t.warningPrefix} {errors.education}
           </div>
         )}
 
@@ -563,11 +589,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             return (
               <div
                 key={edu.id}
-                className="p-4 rounded-xl bg-[var(--bg-app)] border border-[var(--border-hairline)] space-y-3"
+                className="p-5 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                    Pendidikan #{index + 1}
+                    {t.education.itemTitle(index + 1)}
                   </h3>
                   {data.education.length > 1 && (
                     <button
@@ -580,10 +606,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                           ),
                         }))
                       }
-                      aria-label={`Hapus Pendidikan #${index + 1}`}
+                      aria-label={t.education.deleteAria(index + 1)}
+                      title={t.education.deleteAria(index + 1)}
                       className={deleteButtonClass}
                     >
-                      Hapus Pendidikan
+                      <TrashIcon />
                     </button>
                   )}
                 </div>
@@ -593,7 +620,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     htmlFor={`edu-inst-${edu.id}`}
                     className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                   >
-                    Nama Institusi & Jurusan{" "}
+                    {t.education.instLabel}{" "}
                     <span className="text-[var(--status-red)]">*</span>
                   </label>
                   <input
@@ -611,7 +638,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         ),
                       }));
                     }}
-                    placeholder="Contoh: Binus University - S1 Computer Science"
+                    placeholder={t.education.instPlaceholder}
                     aria-required="true"
                     aria-invalid={Boolean(itemError?.institutionAndMajor)}
                     className={`${inputBaseClass} ${
@@ -633,6 +660,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   endDate={edu.endDate}
                   isCurrent={edu.isCurrent}
                   inputClass={inputBaseClass}
+                  labels={t.period}
                   onStartChange={(val) =>
                     onChange((prev) => ({
                       ...prev,
@@ -667,7 +695,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       htmlFor={`edu-gpa-${edu.id}`}
                       className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                     >
-                      IPK / GPA (Opsional)
+                      {t.education.gpaLabel}
                     </label>
                     <input
                       id={`edu-gpa-${edu.id}`}
@@ -682,7 +710,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                           ),
                         }));
                       }}
-                      placeholder="Contoh: 3.88 / 4.00"
+                      placeholder={t.education.gpaPlaceholder}
                       className={inputBaseClass}
                     />
                   </div>
@@ -692,7 +720,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       htmlFor={`edu-coursework-${edu.id}`}
                       className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                     >
-                      Mata Kuliah Relevan (Opsional)
+                      {t.education.courseworkLabel}
                     </label>
                     <input
                       id={`edu-coursework-${edu.id}`}
@@ -709,7 +737,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                           ),
                         }));
                       }}
-                      placeholder="Contoh: Struktur Data, Sistem Basis Data, Rekayasa Perangkat Lunak"
+                      placeholder={t.education.courseworkPlaceholder}
                       className={inputBaseClass}
                     />
                   </div>
@@ -739,7 +767,8 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             }
             className={chipAddButtonClass}
           >
-            <span>+ Tambah Pendidikan</span>
+            <PlusIcon />
+            <span>{t.education.addBtn}</span>
           </button>
         </div>
       </section>
@@ -748,7 +777,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-work"
         onFocusCapture={() => setActiveSection("section-work")}
-        className={`bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-5 sm:p-6 transition-colors ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-work",
           {
             hasError: Boolean(errors.workExperience),
@@ -757,29 +786,33 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         )}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
-          <div>
-            <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
-              4. Work Experience
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-              Pengalaman kerja, magang, atau paruh waktu. Minimal 1 pengalaman
-              kerja wajib diisi.
-            </p>
+          <div className="flex items-start gap-3">
+            <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0 mt-0.5">
+              <SectionIcon id="section-work" />
+            </span>
+            <div>
+              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+                {t.work.title}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                {t.work.desc}
+              </p>
+            </div>
           </div>
           <span
-            className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
+            className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
               showValidationErrors && errors.workExperience
                 ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
                 : isWorkComplete
-                ? "bg-[var(--status-green-soft)] text-[var(--status-green)] border-[var(--border-control)]"
-                : "bg-[var(--bg-subtle)] text-[var(--text-primary)] border-[var(--border-control)]"
+                ? "bg-[var(--accent-lime)] text-[#111317]"
+                : "bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]"
             }`}
           >
             {showValidationErrors && errors.workExperience
-              ? "Wajib: Belum Lengkap"
+              ? t.badges.requiredIncomplete
               : isWorkComplete
-              ? "Wajib: Lengkap"
-              : "Wajib"}
+              ? t.badges.requiredComplete
+              : t.badges.required}
           </span>
         </div>
 
@@ -788,7 +821,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             role="alert"
             className="mb-4 p-3 rounded-lg bg-[var(--status-red-soft)] border border-[var(--status-red)] text-xs font-semibold text-[var(--status-red)]"
           >
-            Peringatan: {errors.workExperience}
+            {t.warningPrefix} {errors.workExperience}
           </div>
         )}
 
@@ -800,11 +833,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             return (
               <div
                 key={work.id}
-                className="p-4 rounded-xl bg-[var(--bg-app)] border border-[var(--border-hairline)] space-y-3"
+                className="p-5 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                    Pengalaman Kerja #{index + 1}
+                    {t.work.itemTitle(index + 1)}
                   </h3>
                   {data.workExperience.length > 1 && (
                     <button
@@ -817,10 +850,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                           ),
                         }))
                       }
-                      aria-label={`Hapus Pengalaman Kerja #${index + 1}`}
+                      aria-label={t.work.deleteAria(index + 1)}
+                      title={t.work.deleteAria(index + 1)}
                       className={deleteButtonClass}
                     >
-                      Hapus Pengalaman
+                      <TrashIcon />
                     </button>
                   )}
                 </div>
@@ -831,7 +865,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       htmlFor={`work-company-${work.id}`}
                       className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                     >
-                      Nama Perusahaan / Instansi{" "}
+                      {t.work.companyLabel}{" "}
                       <span className="text-[var(--status-red)]">*</span>
                     </label>
                     <input
@@ -849,7 +883,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                           ),
                         }));
                       }}
-                      placeholder="Contoh: PT Bank CIMB Niaga Tbk"
+                      placeholder={t.work.companyPlaceholder}
                       aria-required="true"
                       aria-invalid={Boolean(itemError?.company)}
                       className={`${inputBaseClass} ${
@@ -870,7 +904,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       htmlFor={`work-role-${work.id}`}
                       className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                     >
-                      Jabatan / Role (Dirender Miring){" "}
+                      {t.work.roleLabel}{" "}
                       <span className="text-[var(--status-red)]">*</span>
                     </label>
                     <input
@@ -886,7 +920,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                           ),
                         }));
                       }}
-                      placeholder="Contoh: Operational & Data Analytics Intern"
+                      placeholder={t.work.rolePlaceholder}
                       aria-required="true"
                       aria-invalid={Boolean(itemError?.role)}
                       className={`${inputBaseClass} ${
@@ -909,6 +943,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   endDate={work.endDate}
                   isCurrent={work.isCurrent}
                   inputClass={inputBaseClass}
+                  labels={t.period}
                   onStartChange={(val) =>
                     onChange((prev) => ({
                       ...prev,
@@ -940,7 +975,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 {/* Bullet Points */}
                 <div className="space-y-2 pt-1">
                   <span className="block text-xs font-semibold text-[var(--text-primary)]">
-                    Daftar Poin Jobdesk & Pencapaian
+                    {t.work.bulletsLabel}
                   </span>
                   {work.bullets.map((bullet, bIndex) => (
                     <div key={bIndex} className="flex items-start gap-2">
@@ -948,7 +983,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         htmlFor={`work-bullet-${work.id}-${bIndex}`}
                         className="sr-only"
                       >
-                        Poin Jobdesk #{bIndex + 1} untuk Pengalaman #{index + 1}
+                        {t.work.bulletAria(bIndex + 1, index + 1)}
                       </label>
                       <span
                         className="mt-2.5 text-sm font-bold text-[var(--text-secondary)] select-none"
@@ -976,9 +1011,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                             ),
                           }));
                         }}
-                        placeholder={`Poin jobdesk atau dampak terukur #${
-                          bIndex + 1
-                        }...`}
+                        placeholder={t.work.bulletPlaceholder(bIndex + 1)}
                         className={inputBaseClass}
                       />
                       {work.bullets.length > 1 && (
@@ -999,10 +1032,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                               ),
                             }))
                           }
-                          aria-label={`Hapus poin jobdesk #${bIndex + 1}`}
+                          aria-label={t.work.deleteBulletAria(bIndex + 1)}
                           className={deleteButtonClass}
+                          title={t.work.deleteBulletTitle}
                         >
-                          Hapus
+                          <TrashIcon />
                         </button>
                       )}
                     </div>
@@ -1022,7 +1056,8 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       }
                       className={chipAddButtonClass}
                     >
-                      <span>+ Tambah Poin Jobdesk</span>
+                      <PlusIcon />
+                      <span>{t.work.addBulletBtn}</span>
                     </button>
                   </div>
                 </div>
@@ -1051,7 +1086,8 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             }
             className={chipAddButtonClass}
           >
-            <span>+ Tambah Pengalaman Kerja</span>
+            <PlusIcon />
+            <span>{t.work.addBtn}</span>
           </button>
         </div>
       </section>
@@ -1060,7 +1096,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-projects"
         onFocusCapture={() => setActiveSection("section-projects")}
-        className={`bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-5 sm:p-6 transition-colors ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-projects"
         )}`}
       >
@@ -1074,19 +1110,22 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               type="checkbox"
               checked={data.config.projectsEnabled}
               onChange={(e) => toggleConfig("projectsEnabled", e.target.checked)}
-              className="w-5 h-5 rounded accent-[#1A73E8] border border-[var(--border-control)]"
+              className="w-5 h-5 rounded accent-[var(--accent-blue)] border border-[var(--border-control)]"
             />
+            <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0">
+              <SectionIcon id="section-projects" />
+            </span>
             <div>
               <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
-                5. Projects
+                {t.projects.title}
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Daftar proyek portofolio, akademik, atau inisiatif mandiri.
+                {t.projects.desc}
               </p>
             </div>
           </label>
-          <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--status-amber-soft)] text-[var(--status-amber)] border border-[var(--border-control)]">
-            Opsional
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
+            {t.badges.optional}
           </span>
         </div>
 
@@ -1095,11 +1134,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             {data.projects.map((proj, index) => (
               <div
                 key={proj.id}
-                className="p-4 rounded-xl bg-[var(--bg-app)] border border-[var(--border-hairline)] space-y-3"
+                className="p-5 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                    Proyek #{index + 1}
+                    {t.projects.itemTitle(index + 1)}
                   </h3>
                   {data.projects.length > 1 && (
                     <button
@@ -1112,10 +1151,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                           ),
                         }))
                       }
-                      aria-label={`Hapus Proyek #${index + 1}`}
+                      aria-label={t.projects.deleteAria(index + 1)}
+                      title={t.projects.deleteAria(index + 1)}
                       className={deleteButtonClass}
                     >
-                      Hapus Proyek
+                      <TrashIcon />
                     </button>
                   )}
                 </div>
@@ -1125,7 +1165,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     htmlFor={`proj-name-${proj.id}`}
                     className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                   >
-                    Nama Proyek
+                    {t.projects.nameLabel}
                   </label>
                   <input
                     id={`proj-name-${proj.id}`}
@@ -1140,7 +1180,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         ),
                       }));
                     }}
-                    placeholder="Contoh: Sistem Klasifikasi Keluhan Nasabah Berbasis NLP"
+                    placeholder={t.projects.namePlaceholder}
                     className={inputBaseClass}
                   />
                 </div>
@@ -1151,6 +1191,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   endDate={proj.endDate}
                   isCurrent={proj.isCurrent}
                   inputClass={inputBaseClass}
+                  labels={t.period}
                   onStartChange={(val) =>
                     onChange((prev) => ({
                       ...prev,
@@ -1181,7 +1222,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
 
                 <div className="space-y-2 pt-1">
                   <span className="block text-xs font-semibold text-[var(--text-primary)]">
-                    Deskripsi & Hasil Proyek
+                    {t.projects.bulletsLabel}
                   </span>
                   {proj.bullets.map((bullet, bIndex) => (
                     <div key={bIndex} className="flex items-start gap-2">
@@ -1189,7 +1230,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         htmlFor={`proj-bullet-${proj.id}-${bIndex}`}
                         className="sr-only"
                       >
-                        Poin Proyek #{bIndex + 1} untuk Proyek #{index + 1}
+                        {t.projects.bulletAria(bIndex + 1, index + 1)}
                       </label>
                       <span
                         className="mt-2.5 text-sm font-bold text-[var(--text-secondary)] select-none"
@@ -1217,9 +1258,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                             ),
                           }));
                         }}
-                        placeholder={`Deskripsi teknis atau hasil proyek #${
-                          bIndex + 1
-                        }...`}
+                        placeholder={t.projects.bulletPlaceholder(bIndex + 1)}
                         className={inputBaseClass}
                       />
                       {proj.bullets.length > 1 && (
@@ -1240,10 +1279,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                               ),
                             }))
                           }
-                          aria-label={`Hapus poin proyek #${bIndex + 1}`}
+                          aria-label={t.projects.deleteBulletAria(bIndex + 1)}
                           className={deleteButtonClass}
+                          title={t.projects.deleteBulletTitle}
                         >
-                          Hapus
+                          <TrashIcon />
                         </button>
                       )}
                     </div>
@@ -1263,7 +1303,8 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       }
                       className={chipAddButtonClass}
                     >
-                      <span>+ Tambah Poin Proyek</span>
+                      <PlusIcon />
+                      <span>{t.projects.addBulletBtn}</span>
                     </button>
                   </div>
                 </div>
@@ -1290,13 +1331,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               }
               className={chipAddButtonClass}
             >
-              <span>+ Tambah Proyek</span>
+              <PlusIcon />
+              <span>{t.projects.addBtn}</span>
             </button>
           </div>
         ) : (
           <p className="text-xs text-[var(--text-secondary)] italic">
-            Bagian Projects dinonaktifkan. Centang kotak di atas untuk
-            menambahkan daftar proyek ke CV Anda.
+            {t.projects.disabledMsg}
           </p>
         )}
       </section>
@@ -1305,7 +1346,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-organization"
         onFocusCapture={() => setActiveSection("section-organization")}
-        className={`bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-5 sm:p-6 transition-colors ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-organization"
         )}`}
       >
@@ -1321,26 +1362,29 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               onChange={(e) =>
                 toggleConfig("organizationEnabled", e.target.checked)
               }
-              className="w-5 h-5 rounded accent-[#1A73E8] border border-[var(--border-control)]"
+              className="w-5 h-5 rounded accent-[var(--accent-blue)] border border-[var(--border-control)]"
             />
+            <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0">
+              <SectionIcon id="section-organization" />
+            </span>
             <div>
               <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
-                6. Organization Experience
+                {t.organization.title}
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Pengalaman organisasi kemahasiswaan, komunitas, atau kepanitiaan.
+                {t.organization.desc}
               </p>
             </div>
           </label>
-          <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--status-amber-soft)] text-[var(--status-amber)] border border-[var(--border-control)]">
-            Opsional
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
+            {t.badges.optional}
           </span>
         </div>
 
         {data.config.organizationEnabled ? (
           <div className="space-y-4">
             {/* Merge into Work Experience Toggle Banner */}
-            <div className="p-3.5 rounded-lg bg-[var(--accent-blue-soft)] border border-[var(--border-control)]">
+            <div className="p-3.5 rounded-xl bg-[var(--accent-blue-soft)] border border-[var(--accent-blue)]/20">
               <label
                 htmlFor="toggle-merge-org"
                 className="flex items-start sm:items-center gap-3 min-h-[36px]"
@@ -1352,17 +1396,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   onChange={(e) =>
                     toggleConfig("mergeOrganizationIntoWork", e.target.checked)
                   }
-                  className="w-5 h-5 mt-0.5 sm:mt-0 rounded accent-[#1A73E8] border border-[var(--border-control)]"
+                  className="w-5 h-5 mt-0.5 sm:mt-0 rounded accent-[var(--accent-blue)] border border-[var(--border-control)]"
                 />
                 <div className="text-xs text-[var(--accent-blue-text)]">
                   <span className="font-bold block">
-                    Gabungkan ke dalam Work Experience
+                    {t.organization.mergeTitle}
                   </span>
-                  <span>
-                    Jika dicentang, judul bagian ORGANIZATION EXPERIENCE
-                    disembunyikan dan seluruh entrinya otomatis digabung di
-                    bawah bagian WORK EXPERIENCE.
-                  </span>
+                  <span>{t.organization.mergeDesc}</span>
                 </div>
               </label>
             </div>
@@ -1370,11 +1410,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             {data.organizationExperience.map((org, index) => (
               <div
                 key={org.id}
-                className="p-4 rounded-xl bg-[var(--bg-app)] border border-[var(--border-hairline)] space-y-3"
+                className="p-5 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                    Organisasi #{index + 1}
+                    {t.organization.itemTitle(index + 1)}
                   </h3>
                   {data.organizationExperience.length > 1 && (
                     <button
@@ -1388,10 +1428,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                             ),
                         }))
                       }
-                      aria-label={`Hapus Organisasi #${index + 1}`}
+                      aria-label={t.organization.deleteAria(index + 1)}
+                      title={t.organization.deleteAria(index + 1)}
                       className={deleteButtonClass}
                     >
-                      Hapus Organisasi
+                      <TrashIcon />
                     </button>
                   )}
                 </div>
@@ -1402,7 +1443,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       htmlFor={`org-name-${org.id}`}
                       className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                     >
-                      Nama Organisasi / Komunitas
+                      {t.organization.nameLabel}
                     </label>
                     <input
                       id={`org-name-${org.id}`}
@@ -1420,7 +1461,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                             ),
                         }));
                       }}
-                      placeholder="Contoh: Google Developer Groups on Campus (GDGoC) Binus"
+                      placeholder={t.organization.namePlaceholder}
                       className={inputBaseClass}
                     />
                   </div>
@@ -1430,7 +1471,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       htmlFor={`org-role-${org.id}`}
                       className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                     >
-                      Jabatan / Posisi (Dirender Miring)
+                      {t.organization.roleLabel}
                     </label>
                     <input
                       id={`org-role-${org.id}`}
@@ -1446,7 +1487,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                             ),
                         }));
                       }}
-                      placeholder="Contoh: Core Team - Data & Machine Learning Track"
+                      placeholder={t.organization.rolePlaceholder}
                       className={inputBaseClass}
                     />
                   </div>
@@ -1458,6 +1499,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   endDate={org.endDate}
                   isCurrent={org.isCurrent}
                   inputClass={inputBaseClass}
+                  labels={t.period}
                   onStartChange={(val) =>
                     onChange((prev) => ({
                       ...prev,
@@ -1493,7 +1535,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
 
                 <div className="space-y-2 pt-1">
                   <span className="block text-xs font-semibold text-[var(--text-primary)]">
-                    Poin Kontribusi & Kegiatan
+                    {t.organization.bulletsLabel}
                   </span>
                   {org.bullets.map((bullet, bIndex) => (
                     <div key={bIndex} className="flex items-start gap-2">
@@ -1501,8 +1543,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         htmlFor={`org-bullet-${org.id}-${bIndex}`}
                         className="sr-only"
                       >
-                        Poin Organisasi #{bIndex + 1} untuk Organisasi #
-                        {index + 1}
+                        {t.organization.bulletAria(bIndex + 1, index + 1)}
                       </label>
                       <span
                         className="mt-2.5 text-sm font-bold text-[var(--text-secondary)] select-none"
@@ -1531,9 +1572,9 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                               ),
                           }));
                         }}
-                        placeholder={`Poin kontribusi organisasi #${
+                        placeholder={t.organization.bulletPlaceholder(
                           bIndex + 1
-                        }...`}
+                        )}
                         className={inputBaseClass}
                       />
                       {org.bullets.length > 1 && (
@@ -1555,10 +1596,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                                 ),
                             }))
                           }
-                          aria-label={`Hapus poin organisasi #${bIndex + 1}`}
+                          aria-label={t.organization.deleteBulletAria(
+                            bIndex + 1
+                          )}
                           className={deleteButtonClass}
+                          title={t.organization.deleteBulletTitle}
                         >
-                          Hapus
+                          <TrashIcon />
                         </button>
                       )}
                     </div>
@@ -1579,7 +1623,8 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       }
                       className={chipAddButtonClass}
                     >
-                      <span>+ Tambah Poin Organisasi</span>
+                      <PlusIcon />
+                      <span>{t.organization.addBulletBtn}</span>
                     </button>
                   </div>
                 </div>
@@ -1607,13 +1652,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               }
               className={chipAddButtonClass}
             >
-              <span>+ Tambah Pengalaman Organisasi</span>
+              <PlusIcon />
+              <span>{t.organization.addBtn}</span>
             </button>
           </div>
         ) : (
           <p className="text-xs text-[var(--text-secondary)] italic">
-            Bagian Organization Experience dinonaktifkan. Centang kotak di atas
-            untuk menyertakan riwayat organisasi.
+            {t.organization.disabledMsg}
           </p>
         )}
       </section>
@@ -1622,7 +1667,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-competition"
         onFocusCapture={() => setActiveSection("section-competition")}
-        className={`bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-5 sm:p-6 transition-colors ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-competition"
         )}`}
       >
@@ -1638,20 +1683,22 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               onChange={(e) =>
                 toggleConfig("competitionEnabled", e.target.checked)
               }
-              className="w-5 h-5 rounded accent-[#1A73E8] border border-[var(--border-control)]"
+              className="w-5 h-5 rounded accent-[var(--accent-blue)] border border-[var(--border-control)]"
             />
+            <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0">
+              <SectionIcon id="section-competition" />
+            </span>
             <div>
               <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
-                7. Competition Experience
+                {t.competition.title}
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Format baris ringkas: Pencapaian & Nama Kompetisi di kiri, Tahun
-                di kanan.
+                {t.competition.desc}
               </p>
             </div>
           </label>
-          <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--status-amber-soft)] text-[var(--status-amber)] border border-[var(--border-control)]">
-            Opsional
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
+            {t.badges.optional}
           </span>
         </div>
 
@@ -1660,14 +1707,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             {data.competitionExperience.map((comp, index) => (
               <div
                 key={comp.id}
-                className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end p-3 rounded-lg bg-[var(--bg-app)] border border-[var(--border-hairline)]"
+                className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end p-4 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]"
               >
                 <div className="sm:col-span-7">
                   <label
                     htmlFor={`comp-name-${comp.id}`}
                     className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                   >
-                    Pencapaian & Nama Kompetisi #{index + 1}
+                    {t.competition.nameLabel(index + 1)}
                   </label>
                   <input
                     id={`comp-name-${comp.id}`}
@@ -1685,7 +1732,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         ),
                       }));
                     }}
-                    placeholder="Contoh: Finalis 10 Besar Nasional - Gemastik Analitik Data"
+                    placeholder={t.competition.namePlaceholder}
                     className={inputBaseClass}
                   />
                 </div>
@@ -1695,7 +1742,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     htmlFor={`comp-year-${comp.id}`}
                     className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                   >
-                    Tahun (Rata Kanan)
+                    {t.competition.yearLabel}
                   </label>
                   <input
                     id={`comp-year-${comp.id}`}
@@ -1711,7 +1758,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         ),
                       }));
                     }}
-                    placeholder="Contoh: 2025"
+                    placeholder={t.competition.yearPlaceholder}
                     className={inputBaseClass}
                   />
                 </div>
@@ -1729,10 +1776,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                             ),
                         }))
                       }
-                      aria-label={`Hapus Kompetisi #${index + 1}`}
-                      className={`${deleteButtonClass} w-full`}
+                      aria-label={t.competition.deleteAria(index + 1)}
+                      className={deleteButtonClass}
+                      title={t.competition.deleteTitle}
                     >
-                      Hapus
+                      <TrashIcon />
                     </button>
                   )}
                 </div>
@@ -1756,13 +1804,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               }
               className={chipAddButtonClass}
             >
-              <span>+ Tambah Kompetisi</span>
+              <PlusIcon />
+              <span>{t.competition.addBtn}</span>
             </button>
           </div>
         ) : (
           <p className="text-xs text-[var(--text-secondary)] italic">
-            Bagian Competition Experience dinonaktifkan. Centang kotak di atas
-            untuk menampilkan daftar prestasi lomba.
+            {t.competition.disabledMsg}
           </p>
         )}
       </section>
@@ -1771,7 +1819,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-certification"
         onFocusCapture={() => setActiveSection("section-certification")}
-        className={`bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-5 sm:p-6 transition-colors ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-certification"
         )}`}
       >
@@ -1787,20 +1835,22 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               onChange={(e) =>
                 toggleConfig("certificationEnabled", e.target.checked)
               }
-              className="w-5 h-5 rounded accent-[#1A73E8] border border-[var(--border-control)]"
+              className="w-5 h-5 rounded accent-[var(--accent-blue)] border border-[var(--border-control)]"
             />
+            <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0">
+              <SectionIcon id="section-certification" />
+            </span>
             <div>
               <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
-                8. Certification
+                {t.certification.title}
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Format baris ringkas: Penerbit & Nama Sertifikat di kiri,
-                Bulan/Tahun di kanan.
+                {t.certification.desc}
               </p>
             </div>
           </label>
-          <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--status-amber-soft)] text-[var(--status-amber)] border border-[var(--border-control)]">
-            Opsional
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
+            {t.badges.optional}
           </span>
         </div>
 
@@ -1809,14 +1859,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             {data.certifications.map((cert, index) => (
               <div
                 key={cert.id}
-                className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end p-3 rounded-lg bg-[var(--bg-app)] border border-[var(--border-hairline)]"
+                className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end p-4 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]"
               >
                 <div className="sm:col-span-3">
                   <label
                     htmlFor={`cert-issuer-${cert.id}`}
                     className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                   >
-                    Penerbit #{index + 1}
+                    {t.certification.issuerLabel(index + 1)}
                   </label>
                   <input
                     id={`cert-issuer-${cert.id}`}
@@ -1831,7 +1881,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         ),
                       }));
                     }}
-                    placeholder="Contoh: Google Cloud"
+                    placeholder={t.certification.issuerPlaceholder}
                     className={inputBaseClass}
                   />
                 </div>
@@ -1841,7 +1891,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     htmlFor={`cert-name-${cert.id}`}
                     className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                   >
-                    Nama Sertifikat #{index + 1}
+                    {t.certification.nameLabel(index + 1)}
                   </label>
                   <input
                     id={`cert-name-${cert.id}`}
@@ -1856,7 +1906,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         ),
                       }));
                     }}
-                    placeholder="Contoh: Associate Cloud Engineer"
+                    placeholder={t.certification.namePlaceholder}
                     className={inputBaseClass}
                   />
                 </div>
@@ -1866,7 +1916,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     htmlFor={`cert-date-${cert.id}`}
                     className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                   >
-                    Bulan / Tahun
+                    {t.certification.dateLabel}
                   </label>
                   <input
                     id={`cert-date-${cert.id}`}
@@ -1881,7 +1931,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         ),
                       }));
                     }}
-                    placeholder="Contoh: Nov 2025"
+                    placeholder={t.certification.datePlaceholder}
                     className={inputBaseClass}
                   />
                 </div>
@@ -1898,10 +1948,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                           ),
                         }))
                       }
-                      aria-label={`Hapus Sertifikat #${index + 1}`}
-                      className={`${deleteButtonClass} w-full`}
+                      aria-label={t.certification.deleteAria(index + 1)}
+                      className={deleteButtonClass}
+                      title={t.certification.deleteTitle}
                     >
-                      Hapus
+                      <TrashIcon />
                     </button>
                   )}
                 </div>
@@ -1926,13 +1977,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               }
               className={chipAddButtonClass}
             >
-              <span>+ Tambah Sertifikasi</span>
+              <PlusIcon />
+              <span>{t.certification.addBtn}</span>
             </button>
           </div>
         ) : (
           <p className="text-xs text-[var(--text-secondary)] italic">
-            Bagian Certification dinonaktifkan. Centang kotak di atas untuk
-            menambahkan daftar sertifikasi resmi.
+            {t.certification.disabledMsg}
           </p>
         )}
       </section>
@@ -1941,7 +1992,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-skills"
         onFocusCapture={() => setActiveSection("section-skills")}
-        className={`bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-xl p-5 sm:p-6 transition-colors ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-skills"
         )}`}
       >
@@ -1955,20 +2006,24 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               type="checkbox"
               checked={data.config.skillsEnabled}
               onChange={(e) => toggleConfig("skillsEnabled", e.target.checked)}
-              className="w-5 h-5 rounded accent-[#1A73E8] border border-[var(--border-control)]"
+              className="w-5 h-5 rounded accent-[var(--accent-blue)] border border-[var(--border-control)]"
             />
+            <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0">
+              <SectionIcon id="section-skills" />
+            </span>
             <div>
               <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
-                9. Skills (Grouped Tech Stack)
+                {t.skills.title}
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Dirender dalam format: <strong>Nama Kategori:</strong> Skill 1,
-                Skill 2, Skill 3
+                {t.skills.descPrefix}
+                <strong>{t.skills.descBold}</strong>
+                {t.skills.descSuffix}
               </p>
             </div>
           </label>
-          <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--status-amber-soft)] text-[var(--status-amber)] border border-[var(--border-control)]">
-            Opsional
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
+            {t.badges.optional}
           </span>
         </div>
 
@@ -1977,14 +2032,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             {data.skills.map((skill, index) => (
               <div
                 key={skill.id}
-                className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end p-3.5 rounded-lg bg-[var(--bg-app)] border border-[var(--border-hairline)]"
+                className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end p-4 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]"
               >
                 <div className="sm:col-span-4">
                   <label
                     htmlFor={`skill-cat-${skill.id}`}
                     className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                   >
-                    Nama Kategori #{index + 1}
+                    {t.skills.categoryLabel(index + 1)}
                   </label>
                   <input
                     id={`skill-cat-${skill.id}`}
@@ -2001,7 +2056,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         ),
                       }));
                     }}
-                    placeholder="Contoh: Data Analysis"
+                    placeholder={t.skills.categoryPlaceholder}
                     className={inputBaseClass}
                   />
                 </div>
@@ -2011,7 +2066,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     htmlFor={`skill-list-${skill.id}`}
                     className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
                   >
-                    Daftar Skill (Pisahkan dengan koma)
+                    {t.skills.listLabel}
                   </label>
                   <input
                     id={`skill-list-${skill.id}`}
@@ -2026,7 +2081,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                         ),
                       }));
                     }}
-                    placeholder="Contoh: SQL, Microsoft Excel, Power BI, Python"
+                    placeholder={t.skills.listPlaceholder}
                     className={inputBaseClass}
                   />
                 </div>
@@ -2043,10 +2098,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                           ),
                         }))
                       }
-                      aria-label={`Hapus Kategori Skill #${index + 1}`}
-                      className={`${deleteButtonClass} w-full`}
+                      aria-label={t.skills.deleteAria(index + 1)}
+                      className={deleteButtonClass}
+                      title={t.skills.deleteTitle}
                     >
-                      Hapus
+                      <TrashIcon />
                     </button>
                   )}
                 </div>
@@ -2070,13 +2126,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               }
               className={chipAddButtonClass}
             >
-              <span>+ Tambah Kategori Skill</span>
+              <PlusIcon />
+              <span>{t.skills.addBtn}</span>
             </button>
           </div>
         ) : (
           <p className="text-xs text-[var(--text-secondary)] italic">
-            Bagian Skills dinonaktifkan. Centang kotak di atas untuk
-            menampilkan pengelompokan keahlian teknis maupun non-teknis.
+            {t.skills.disabledMsg}
           </p>
         )}
       </section>

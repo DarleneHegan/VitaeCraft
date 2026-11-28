@@ -9,6 +9,7 @@ import {
 } from "docx";
 import { saveAs } from "file-saver";
 import { CVData } from "@/types/cv";
+import { Language, TRANSLATIONS } from "@/lib/i18n";
 import {
   formatPeriodRange,
   getCombinedWorkExperiences,
@@ -97,7 +98,11 @@ function createBulletParagraph(text: string): Paragraph {
   });
 }
 
-export async function generateAndDownloadDocx(data: CVData): Promise<void> {
+export async function generateAndDownloadDocx(
+  data: CVData,
+  lang: Language = "id"
+): Promise<void> {
+  const t = TRANSLATIONS[lang].cvTemplate;
   const paragraphs: Paragraph[] = [];
 
   // 1. Headline & Kontak
@@ -137,7 +142,7 @@ export async function generateAndDownloadDocx(data: CVData): Promise<void> {
 
   // 2. Summary (Mandatory)
   if (data.summary.trim()) {
-    paragraphs.push(createSectionHeading("SUMMARY"));
+    paragraphs.push(createSectionHeading(t.summary));
     paragraphs.push(
       new Paragraph({
         spacing: { before: 40, after: 80 },
@@ -163,12 +168,13 @@ export async function generateAndDownloadDocx(data: CVData): Promise<void> {
       Boolean(e.relevantCoursework.trim())
   );
   if (validEducation.length > 0) {
-    paragraphs.push(createSectionHeading("EDUCATION"));
+    paragraphs.push(createSectionHeading(t.education));
     validEducation.forEach((edu, index) => {
       const period = formatPeriodRange(
         edu.startDate,
         edu.endDate,
-        edu.isCurrent
+        edu.isCurrent,
+        lang
       );
       paragraphs.push(
         createLeftRightRow(edu.institutionAndMajor.trim(), period, {
@@ -182,7 +188,7 @@ export async function generateAndDownloadDocx(data: CVData): Promise<void> {
             spacing: { before: 10, after: 20 },
             children: [
               new TextRun({
-                text: `GPA / IPK: ${edu.gpa.trim()}`,
+                text: `${t.gpaLabel}: ${edu.gpa.trim()}`,
                 italics: true,
                 font: FONT_FAMILY,
                 size: 20,
@@ -198,7 +204,7 @@ export async function generateAndDownloadDocx(data: CVData): Promise<void> {
             spacing: { before: 10, after: 30 },
             children: [
               new TextRun({
-                text: "Mata kuliah relevan: ",
+                text: `${t.relevantCourseworkLabel} `,
                 bold: true,
                 font: FONT_FAMILY,
                 size: 20,
@@ -220,12 +226,13 @@ export async function generateAndDownloadDocx(data: CVData): Promise<void> {
   // 4. Work Experience (+ Merged Organization Experience if checked)
   const combinedWork = getCombinedWorkExperiences(data);
   if (combinedWork.length > 0) {
-    paragraphs.push(createSectionHeading("WORK EXPERIENCE"));
+    paragraphs.push(createSectionHeading(t.workExperience));
     combinedWork.forEach((work, index) => {
       const period = formatPeriodRange(
         work.startDate,
         work.endDate,
-        work.isCurrent
+        work.isCurrent,
+        lang
       );
       paragraphs.push(
         createLeftRightRow(work.company.trim(), period, {
@@ -266,12 +273,13 @@ export async function generateAndDownloadDocx(data: CVData): Promise<void> {
       p.bullets.some((b) => Boolean(b.trim()))
   );
   if (data.config.projectsEnabled && validProjects.length > 0) {
-    paragraphs.push(createSectionHeading("PROJECTS"));
+    paragraphs.push(createSectionHeading(t.projects));
     validProjects.forEach((proj, index) => {
       const period = formatPeriodRange(
         proj.startDate,
         proj.endDate,
-        proj.isCurrent
+        proj.isCurrent,
+        lang
       );
       paragraphs.push(
         createLeftRightRow(proj.name.trim(), period, {
@@ -301,12 +309,13 @@ export async function generateAndDownloadDocx(data: CVData): Promise<void> {
     !data.config.mergeOrganizationIntoWork &&
     validOrgs.length > 0
   ) {
-    paragraphs.push(createSectionHeading("ORGANIZATION EXPERIENCE"));
+    paragraphs.push(createSectionHeading(t.organizationExperience));
     validOrgs.forEach((org, index) => {
       const period = formatPeriodRange(
         org.startDate,
         org.endDate,
-        org.isCurrent
+        org.isCurrent,
+        lang
       );
       paragraphs.push(
         createLeftRightRow(org.organization.trim(), period, {
@@ -343,7 +352,7 @@ export async function generateAndDownloadDocx(data: CVData): Promise<void> {
     (c) => Boolean(c.achievementAndName.trim()) || Boolean(c.year.trim())
   );
   if (data.config.competitionEnabled && validComps.length > 0) {
-    paragraphs.push(createSectionHeading("COMPETITION EXPERIENCE"));
+    paragraphs.push(createSectionHeading(t.competitionExperience));
     validComps.forEach((comp, index) => {
       paragraphs.push(
         createLeftRightRow(comp.achievementAndName.trim(), comp.year, {
@@ -362,7 +371,7 @@ export async function generateAndDownloadDocx(data: CVData): Promise<void> {
       Boolean(c.date.trim())
   );
   if (data.config.certificationEnabled && validCerts.length > 0) {
-    paragraphs.push(createSectionHeading("CERTIFICATION"));
+    paragraphs.push(createSectionHeading(t.certification));
     validCerts.forEach((cert, index) => {
       const label = [cert.issuer.trim(), cert.name.trim()]
         .filter(Boolean)
@@ -381,7 +390,7 @@ export async function generateAndDownloadDocx(data: CVData): Promise<void> {
     (s) => Boolean(s.category.trim()) || Boolean(s.skills.trim())
   );
   if (data.config.skillsEnabled && validSkills.length > 0) {
-    paragraphs.push(createSectionHeading("SKILLS"));
+    paragraphs.push(createSectionHeading(t.skills));
     validSkills.forEach((skill, index) => {
       const hasCategory = Boolean(skill.category.trim());
       paragraphs.push(
@@ -434,5 +443,5 @@ export async function generateAndDownloadDocx(data: CVData): Promise<void> {
   });
 
   const blob = await Packer.toBlob(doc);
-  saveAs(blob, getFormattedFileName(data.headline.fullName, "docx"));
+  saveAs(blob, getFormattedFileName(data.headline.fullName, "docx", lang));
 }

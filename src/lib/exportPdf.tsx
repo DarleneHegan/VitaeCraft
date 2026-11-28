@@ -9,6 +9,7 @@ import {
 } from "@react-pdf/renderer";
 import { saveAs } from "file-saver";
 import { CVData } from "@/types/cv";
+import { Language, TRANSLATIONS } from "@/lib/i18n";
 import {
   formatPeriodRange,
   getCombinedWorkExperiences,
@@ -113,7 +114,11 @@ const styles = StyleSheet.create({
   },
 });
 
-const CVPdfDocument: React.FC<{ data: CVData }> = ({ data }) => {
+const CVPdfDocument: React.FC<{ data: CVData; lang: Language }> = ({
+  data,
+  lang,
+}) => {
+  const t = TRANSLATIONS[lang].cvTemplate;
   const contactParts = getContactParts(data);
   const validEducation = data.education.filter(
     (e) =>
@@ -154,8 +159,8 @@ const CVPdfDocument: React.FC<{ data: CVData }> = ({ data }) => {
 
   return (
     <Document
-      title={getFormattedFileName(data.headline.fullName, "pdf")}
-      author={data.headline.fullName.trim() || "Kandidat"}
+      title={getFormattedFileName(data.headline.fullName, "pdf", lang)}
+      author={data.headline.fullName.trim() || t.candidateFallback}
     >
       <Page size="A4" style={styles.page}>
         {/* 1. Headline & Kontak */}
@@ -171,7 +176,7 @@ const CVPdfDocument: React.FC<{ data: CVData }> = ({ data }) => {
         {/* 2. Summary (Mandatory) */}
         {Boolean(data.summary.trim()) && (
           <View style={styles.section}>
-            <Text style={styles.sectionHeading}>SUMMARY</Text>
+            <Text style={styles.sectionHeading}>{t.summary}</Text>
             <Text style={styles.paragraph}>{data.summary.trim()}</Text>
           </View>
         )}
@@ -179,12 +184,13 @@ const CVPdfDocument: React.FC<{ data: CVData }> = ({ data }) => {
         {/* 3. Education */}
         {validEducation.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionHeading}>EDUCATION</Text>
+            <Text style={styles.sectionHeading}>{t.education}</Text>
             {validEducation.map((edu) => {
               const period = formatPeriodRange(
                 edu.startDate,
                 edu.endDate,
-                edu.isCurrent
+                edu.isCurrent,
+                lang
               );
               return (
                 <View key={edu.id} style={styles.entryBlock}>
@@ -198,13 +204,13 @@ const CVPdfDocument: React.FC<{ data: CVData }> = ({ data }) => {
                   </View>
                   {Boolean(edu.gpa.trim()) && (
                     <Text style={styles.italicSub}>
-                      GPA / IPK: {edu.gpa.trim()}
+                      {t.gpaLabel}: {edu.gpa.trim()}
                     </Text>
                   )}
                   {Boolean(edu.relevantCoursework.trim()) && (
                     <Text style={styles.paragraph}>
                       <Text style={{ fontFamily: "Helvetica-Bold" }}>
-                        Mata kuliah relevan:{" "}
+                        {t.relevantCourseworkLabel}{" "}
                       </Text>
                       {edu.relevantCoursework.trim()}
                     </Text>
@@ -218,12 +224,13 @@ const CVPdfDocument: React.FC<{ data: CVData }> = ({ data }) => {
         {/* 4. Work Experience (+ Merged Organization) */}
         {combinedWork.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionHeading}>WORK EXPERIENCE</Text>
+            <Text style={styles.sectionHeading}>{t.workExperience}</Text>
             {combinedWork.map((work) => {
               const period = formatPeriodRange(
                 work.startDate,
                 work.endDate,
-                work.isCurrent
+                work.isCurrent,
+                lang
               );
               return (
                 <View key={work.id} style={styles.entryBlock}>
@@ -253,12 +260,13 @@ const CVPdfDocument: React.FC<{ data: CVData }> = ({ data }) => {
         {/* 5. Projects */}
         {data.config.projectsEnabled && validProjects.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionHeading}>PROJECTS</Text>
+            <Text style={styles.sectionHeading}>{t.projects}</Text>
             {validProjects.map((proj) => {
               const period = formatPeriodRange(
                 proj.startDate,
                 proj.endDate,
-                proj.isCurrent
+                proj.isCurrent,
+                lang
               );
               return (
                 <View key={proj.id} style={styles.entryBlock}>
@@ -287,12 +295,15 @@ const CVPdfDocument: React.FC<{ data: CVData }> = ({ data }) => {
           !data.config.mergeOrganizationIntoWork &&
           validOrgs.length > 0 && (
             <View style={styles.section}>
-              <Text style={styles.sectionHeading}>ORGANIZATION EXPERIENCE</Text>
+              <Text style={styles.sectionHeading}>
+                {t.organizationExperience}
+              </Text>
               {validOrgs.map((org) => {
                 const period = formatPeriodRange(
                   org.startDate,
                   org.endDate,
-                  org.isCurrent
+                  org.isCurrent,
+                  lang
                 );
                 return (
                   <View key={org.id} style={styles.entryBlock}>
@@ -324,7 +335,9 @@ const CVPdfDocument: React.FC<{ data: CVData }> = ({ data }) => {
         {/* 7. Competition Experience */}
         {data.config.competitionEnabled && validComps.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionHeading}>COMPETITION EXPERIENCE</Text>
+            <Text style={styles.sectionHeading}>
+              {t.competitionExperience}
+            </Text>
             {validComps.map((comp) => (
               <View key={comp.id} style={{ marginBottom: 3 }}>
                 <View style={styles.rowBetween}>
@@ -343,7 +356,7 @@ const CVPdfDocument: React.FC<{ data: CVData }> = ({ data }) => {
         {/* 8. Certification */}
         {data.config.certificationEnabled && validCerts.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionHeading}>CERTIFICATION</Text>
+            <Text style={styles.sectionHeading}>{t.certification}</Text>
             {validCerts.map((cert) => {
               const label = [cert.issuer.trim(), cert.name.trim()]
                 .filter(Boolean)
@@ -365,7 +378,7 @@ const CVPdfDocument: React.FC<{ data: CVData }> = ({ data }) => {
         {/* 9. Skills */}
         {data.config.skillsEnabled && validSkills.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionHeading}>SKILLS</Text>
+            <Text style={styles.sectionHeading}>{t.skills}</Text>
             {validSkills.map((skill) => (
               <Text key={skill.id} style={styles.skillRow}>
                 {Boolean(skill.category.trim()) && (
@@ -383,7 +396,10 @@ const CVPdfDocument: React.FC<{ data: CVData }> = ({ data }) => {
   );
 };
 
-export async function generateAndDownloadPdf(data: CVData): Promise<void> {
-  const blob = await pdf(<CVPdfDocument data={data} />).toBlob();
-  saveAs(blob, getFormattedFileName(data.headline.fullName, "pdf"));
+export async function generateAndDownloadPdf(
+  data: CVData,
+  lang: Language = "id"
+): Promise<void> {
+  const blob = await pdf(<CVPdfDocument data={data} lang={lang} />).toBlob();
+  saveAs(blob, getFormattedFileName(data.headline.fullName, "pdf", lang));
 }
