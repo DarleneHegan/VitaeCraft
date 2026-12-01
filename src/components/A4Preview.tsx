@@ -55,6 +55,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [pages, setPages] = useState<number[][]>([[]]);
   const [fitScale, setFitScale] = useState<number>(0.65);
+  const [fullScale, setFullScale] = useState<number>(1);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -461,24 +462,26 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
     );
   });
 
-  // Compute scale to fit A4 paper cleanly inside the preview viewport without scrolling
+  // Compute scale for Fit mode (fits whole page) and Full Size mode (fills container width)
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
 
     const updateScale = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0) return;
+      const clientW = el.clientWidth;
+      const clientH = el.clientHeight;
+      if (clientW <= 0) return;
 
-      const availW = Math.max(rect.width - 16, 200);
-      const availH = rect.height;
-
-      const nextScale =
-        availH > 150
-          ? Math.min(availW / A4_WIDTH, (availH - 12) / A4_HEIGHT, 1)
+      const availW = Math.max(clientW - 16, 200);
+      const nextFitScale =
+        clientH > 150
+          ? Math.min(availW / A4_WIDTH, (clientH - 12) / A4_HEIGHT, 1)
           : Math.min(availW / A4_WIDTH, 1);
 
-      setFitScale(Math.max(0.25, Number(nextScale.toFixed(4))));
+      setFitScale(Math.max(0.25, Number(nextFitScale.toFixed(4))));
+
+      const nextFullScale = Math.max(1, clientW / A4_WIDTH);
+      setFullScale(Number(nextFullScale.toFixed(4)));
     };
 
     updateScale();
@@ -489,7 +492,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
       observer.disconnect();
       window.removeEventListener("resize", updateScale);
     };
-  }, [isHydrated, pages.length]);
+  }, [isHydrated, pages.length, zoomMode]);
 
   if (!isHydrated) {
     return (
@@ -511,7 +514,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
   const totalPages = Math.max(1, pages.length);
   const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
   const activeBlockIndices = pages[safeCurrentPage - 1] ?? [];
-  const activeScale = zoomMode === "100" ? 1 : fitScale;
+  const activeScale = zoomMode === "100" ? fullScale : fitScale;
 
   return (
     <div className="flex flex-col items-center w-full h-full min-h-0">
@@ -536,10 +539,10 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
               <polyline points="14 2 14 8 20 8" />
             </svg>
           </span>
-          <span className="font-display text-xs sm:text-sm font-bold tracking-tight text-[var(--text-primary)]">
+          <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[var(--text-primary)]">
             {tPreview.toolbarTitle}
           </span>
-          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--accent-lime)] text-[#111317]">
+          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--accent-lime)] text-[#111317]">
             <svg
               width="11"
               height="11"
@@ -566,7 +569,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
             type="button"
             onClick={() => setZoomMode("fit")}
             aria-pressed={zoomMode === "fit"}
-            className={`inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 text-xs font-semibold rounded-full transition-colors ${
+            className={`inline-flex items-center gap-1.5 min-h-[34px] px-3.5 py-1 text-sm font-semibold rounded-full transition-colors ${
               zoomMode === "fit"
                 ? "bg-[var(--accent-blue)] text-white shadow-xs"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -594,7 +597,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
             type="button"
             onClick={() => setZoomMode("100")}
             aria-pressed={zoomMode === "100"}
-            className={`inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 text-xs font-semibold rounded-full transition-colors ${
+            className={`inline-flex items-center gap-1.5 min-h-[34px] px-3.5 py-1 text-sm font-semibold rounded-full transition-colors ${
               zoomMode === "100"
                 ? "bg-[var(--accent-blue)] text-white shadow-xs"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -648,7 +651,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
         ref={viewportRef}
         className={`flex-1 min-h-0 w-full flex justify-center ${
           zoomMode === "100"
-            ? "overflow-auto items-start py-1"
+            ? "overflow-y-auto overflow-x-hidden items-start"
             : "overflow-hidden items-center"
         }`}
       >

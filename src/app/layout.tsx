@@ -17,9 +17,9 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "ATS CV Generator | Pembuat CV 1 Kolom Standar ATS (PDF & DOCX)",
-  description:
-    "Susun CV ATS-friendly 1 kolom secara terstruktur di browser dan unduh langsung dalam format PDF maupun Microsoft Word (DOCX) tanpa login.",
+  title: "VitaeGo"
+  // description:
+  //   "Susun CV ATS-friendly 1 kolom secara terstruktur di browser dan unduh langsung dalam format PDF maupun Microsoft Word (DOCX) tanpa login.",
 };
 
 export default function RootLayout({

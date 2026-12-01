@@ -37,10 +37,11 @@ export default function HomePage() {
   const resetCancelBtnRef = useRef<HTMLButtonElement>(null);
   const downloadMenuRef = useRef<HTMLDivElement>(null);
 
-  // Hydrate draft & theme from localStorage on client mount
+  // Hydrate draft from sessionStorage (per-tab) & theme/lang from localStorage on client mount
   useEffect(() => {
     try {
-      const savedDraft = window.localStorage.getItem(STORAGE_KEY);
+      window.localStorage.removeItem(STORAGE_KEY);
+      const savedDraft = window.sessionStorage.getItem(STORAGE_KEY);
       if (savedDraft) {
         const parsed = JSON.parse(savedDraft) as CVData;
         if (parsed && parsed.headline && parsed.config) {
@@ -104,11 +105,11 @@ export default function HomePage() {
     }
   }, []);
 
-  // Auto-save to localStorage whenever cvData changes after hydration
+  // Auto-save to sessionStorage (per-tab) whenever cvData changes after hydration
   useEffect(() => {
     if (!isHydrated) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cvData));
+      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(cvData));
       const now = new Date();
       setLastSavedAt(
         now.toLocaleTimeString(lang === "id" ? "id-ID" : "en-US", {
@@ -299,6 +300,7 @@ export default function HomePage() {
       type: "idle",
       message: t.status.formCleared,
     });
+    window.sessionStorage.removeItem(STORAGE_KEY);
     window.localStorage.removeItem(STORAGE_KEY);
   };
 
@@ -331,13 +333,13 @@ export default function HomePage() {
               </svg>
             </div>
             <div>
-              <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--text-primary)]">
+              <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                 VitaeGo
               </h1>
-              <p className="text-xs font-medium text-[var(--text-secondary)] hidden sm:block">
+              {/* <p className="text-sm font-medium text-[var(--text-secondary)] hidden sm:block">
                 {t.header.subtitle}
                 {lastSavedAt ? ` (${lastSavedAt})` : ""}
-              </p>
+              </p> */}
             </div>
           </div>
 
@@ -351,19 +353,17 @@ export default function HomePage() {
             >
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute top-1 bottom-1 left-1 w-10 rounded-full bg-[var(--accent-blue)] shadow-xs transition-transform duration-200 ease-out ${
-                  lang === "en" ? "translate-x-10" : "translate-x-0"
-                }`}
+                className={`pointer-events-none absolute top-1 bottom-1 left-1 w-10 rounded-full bg-[var(--accent-blue)] shadow-xs transition-transform duration-200 ease-out ${lang === "en" ? "translate-x-10" : "translate-x-0"
+                  }`}
               />
               <button
                 type="button"
                 onClick={() => handleLanguageChange("id")}
                 aria-pressed={lang === "id"}
-                className={`relative z-10 inline-flex items-center justify-center w-10 min-h-[32px] rounded-full text-xs font-bold transition-colors ${
-                  lang === "id"
-                    ? "text-white"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
+                className={`relative z-10 inline-flex items-center justify-center w-10 min-h-[32px] rounded-full text-sm font-bold transition-colors ${lang === "id"
+                  ? "text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
               >
                 ID
               </button>
@@ -371,11 +371,10 @@ export default function HomePage() {
                 type="button"
                 onClick={() => handleLanguageChange("en")}
                 aria-pressed={lang === "en"}
-                className={`relative z-10 inline-flex items-center justify-center w-10 min-h-[32px] rounded-full text-xs font-bold transition-colors ${
-                  lang === "en"
-                    ? "text-white"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
+                className={`relative z-10 inline-flex items-center justify-center w-10 min-h-[32px] rounded-full text-sm font-bold transition-colors ${lang === "en"
+                  ? "text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
               >
                 EN
               </button>
@@ -389,7 +388,7 @@ export default function HomePage() {
                   ? t.header.switchToLight
                   : t.header.switchToDark
               }
-              className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 sm:px-3 sm:w-[136px] py-2 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--border-hairline)] text-[var(--text-primary)] border border-[var(--border-hairline)] text-xs font-semibold whitespace-nowrap transition-colors"
+              className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 sm:px-3 sm:w-auto sm:px-4 py-2 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--border-hairline)] text-[var(--text-primary)] border border-[var(--border-hairline)] text-sm font-semibold whitespace-nowrap transition-colors"
             >
               {isDarkMode ? (
                 <svg
@@ -434,7 +433,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={handleLoadSample}
-              className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 sm:px-3 sm:w-[158px] py-2 rounded-full bg-[var(--bg-input)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-control)] text-xs font-semibold whitespace-nowrap transition-colors"
+              className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 sm:px-3 sm:w-auto sm:px-4 py-2 rounded-full bg-[var(--bg-input)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-control)] text-sm font-semibold whitespace-nowrap transition-colors"
             >
               <svg
                 width="15"
@@ -458,7 +457,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setIsResetModalOpen(true)}
-              className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 sm:px-3 sm:w-[154px] py-2 rounded-full bg-[var(--bg-input)] hover:bg-[var(--status-red-soft)] text-[var(--status-red)] border border-[var(--border-control)] text-xs font-semibold whitespace-nowrap transition-colors"
+              className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 sm:px-3 sm:w-auto sm:px-4 py-2 rounded-full bg-[var(--bg-input)] hover:bg-[var(--status-red-soft)] text-[var(--status-red)] border border-[var(--border-control)] text-sm font-semibold whitespace-nowrap transition-colors"
             >
               <svg
                 width="15"
@@ -491,7 +490,7 @@ export default function HomePage() {
                   exportStatus.type === "loading-pdf" ||
                   exportStatus.type === "loading-docx"
                 }
-                className="inline-flex items-center justify-center gap-2 min-h-[42px] px-5 sm:px-4 sm:w-[168px] py-2 rounded-full bg-[var(--accent-lime)] hover:bg-[var(--accent-lime-hover)] text-[#111317] text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap transition-colors disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 min-h-[42px] px-5 sm:px-4 sm:w-[168px] py-2 rounded-full bg-[var(--accent-lime)] hover:bg-[var(--accent-lime-hover)] text-[#111317] text-sm font-bold shadow-sm whitespace-nowrap transition-colors disabled:opacity-60"
               >
                 <svg
                   width="16"
@@ -570,7 +569,7 @@ export default function HomePage() {
                       </span>
                     </span>
                     <div className="min-w-0 flex-1">
-                      <span className="block font-display text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                      <span className="block font-display text-sm font-bold text-[var(--text-primary)]">
                         {t.header.downloadPdfTitle}
                       </span>
                       <span className="block text-[11px] text-[var(--text-secondary)]">
@@ -611,7 +610,7 @@ export default function HomePage() {
                       </span>
                     </span>
                     <div className="min-w-0 flex-1">
-                      <span className="block font-display text-xs sm:text-sm font-bold text-[var(--text-primary)]">
+                      <span className="block font-display text-sm font-bold text-[var(--text-primary)]">
                         {t.header.downloadDocxTitle}
                       </span>
                       <span className="block text-[11px] text-[var(--text-secondary)]">
@@ -635,12 +634,12 @@ export default function HomePage() {
                   ? "alert"
                   : "status"
               }
-              className={`w-full mt-2.5 rounded-full border px-5 py-2.5 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 shadow-sm ${exportStatus.type === "error" ||
-                  (showValidationErrors && !validation.isValid)
-                  ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
-                  : exportStatus.type === "success"
-                    ? "bg-[var(--accent-lime)] text-[#111317] border-[#A3D900]"
-                    : "bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)] border-[var(--accent-blue)]"
+              className={`w-full mt-2.5 rounded-full border px-5 py-2.5 text-sm font-semibold flex flex-wrap items-center justify-between gap-2 shadow-sm ${exportStatus.type === "error" ||
+                (showValidationErrors && !validation.isValid)
+                ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
+                : exportStatus.type === "success"
+                  ? "bg-[var(--accent-lime)] text-[#111317] border-[#A3D900]"
+                  : "bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)] border-[var(--accent-blue)]"
                 }`}
             >
               <div>
@@ -733,9 +732,9 @@ export default function HomePage() {
           aria-selected={activeMobileTab === "editor"}
           aria-controls="panel-editor"
           onClick={() => setActiveMobileTab("editor")}
-          className={`flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-xs sm:text-sm font-bold transition-colors ${activeMobileTab === "editor"
-              ? "bg-[var(--accent-lime)] text-[#111317]"
-              : "bg-transparent text-white/80 hover:text-white"
+          className={`flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-sm font-bold transition-colors ${activeMobileTab === "editor"
+            ? "bg-[var(--accent-lime)] text-[#111317]"
+            : "bg-transparent text-white/80 hover:text-white"
             }`}
         >
           <svg
@@ -760,9 +759,9 @@ export default function HomePage() {
           aria-selected={activeMobileTab === "preview"}
           aria-controls="panel-preview"
           onClick={() => setActiveMobileTab("preview")}
-          className={`flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-xs sm:text-sm font-bold transition-colors ${activeMobileTab === "preview"
-              ? "bg-[var(--accent-lime)] text-[#111317]"
-              : "bg-transparent text-white/80 hover:text-white"
+          className={`flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-sm font-bold transition-colors ${activeMobileTab === "preview"
+            ? "bg-[var(--accent-lime)] text-[#111317]"
+            : "bg-transparent text-white/80 hover:text-white"
             }`}
         >
           <svg
@@ -784,7 +783,7 @@ export default function HomePage() {
       </div>
 
       {/* Footer */}
-      <footer className="shrink-0 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3 px-4 sm:px-6 text-xs font-medium text-[var(--text-secondary)]">
+      <footer className="shrink-0 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3 px-4 sm:px-6 text-sm font-medium text-[var(--text-secondary)]">
         <div className="w-full flex items-center justify-center">
           <p className="inline-flex items-center gap-1.5">
             <span>Author:</span>

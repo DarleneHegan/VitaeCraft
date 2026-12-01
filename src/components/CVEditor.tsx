@@ -164,7 +164,7 @@ const PeriodRangeFields: React.FC<PeriodRangeFieldsProps> = ({
       <div className="sm:col-span-4">
         <label
           htmlFor={`${idPrefix}-start`}
-          className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+          className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
         >
           {labels.startLabel}
         </label>
@@ -180,7 +180,7 @@ const PeriodRangeFields: React.FC<PeriodRangeFieldsProps> = ({
       <div className="sm:col-span-4">
         <label
           htmlFor={`${idPrefix}-end`}
-          className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+          className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
         >
           {labels.endLabel}
         </label>
@@ -200,7 +200,7 @@ const PeriodRangeFields: React.FC<PeriodRangeFieldsProps> = ({
       <div className="sm:col-span-4">
         <label
           htmlFor={`${idPrefix}-current`}
-          className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-2xl bg-[var(--bg-input)] border border-[var(--border-control)] text-xs font-semibold text-[var(--text-primary)]"
+          className="flex items-center gap-2.5 min-h-[40px] px-3 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-control)] text-[13px] font-semibold text-[var(--text-primary)]"
         >
           <input
             id={`${idPrefix}-current`}
@@ -276,7 +276,7 @@ const BulletInputRow: React.FC<BulletInputRowProps> = ({
         {ariaLabel}
       </label>
       <span
-        className="mt-2.5 text-sm font-bold text-[var(--text-secondary)] select-none"
+        className="mt-2.5 text-[13px] font-bold text-[var(--text-secondary)] select-none"
         aria-hidden="true"
       >
         •
@@ -302,7 +302,7 @@ const BulletInputRow: React.FC<BulletInputRowProps> = ({
         onClick={() => applyBoldToElement(inputRef.current, value, onChangeValue)}
         aria-label={boldAriaLabel}
         title={boldTitle}
-        className="inline-flex items-center justify-center w-10 h-10 rounded-full text-xs font-extrabold text-[var(--text-primary)] bg-[var(--bg-input)] hover:bg-[var(--bg-subtle)] active:opacity-80 border border-[var(--border-control)] transition-colors shrink-0"
+        className="inline-flex items-center justify-center w-9 h-9 rounded-full text-[13px] font-extrabold text-[var(--text-primary)] bg-[var(--bg-input)] hover:bg-[var(--bg-subtle)] active:opacity-80 border border-[var(--border-control)] transition-colors shrink-0"
       >
         B
       </button>
@@ -390,21 +390,21 @@ export const CVEditor: React.FC<CVEditorProps> = ({
     : 0;
 
   const inputBaseClass =
-    "w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-[var(--bg-input)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/75 border border-[var(--border-control)] focus:border-[var(--accent-blue)] focus:ring-2 focus:ring-[var(--accent-blue)]/20 text-sm font-medium transition-colors";
+    "w-full min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--bg-input)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/75 border border-[var(--border-control)] focus:border-[var(--accent-blue)] focus:ring-2 focus:ring-[var(--accent-blue)]/20 text-sm font-medium transition-colors";
 
   const chipAddButtonClass =
-    "inline-flex items-center gap-1.5 min-h-[42px] px-5 py-2 rounded-full bg-[#12151C] text-[var(--accent-lime)] hover:bg-[#232834] active:opacity-90 text-xs font-bold shadow-xs transition-colors";
+    "inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full bg-[#12151C] text-[var(--accent-lime)] hover:bg-[#232834] active:opacity-90 text-[13px] font-bold shadow-xs transition-colors";
 
   const deleteButtonClass =
-    "inline-flex items-center justify-center w-10 h-10 rounded-full text-[var(--status-red)] bg-[var(--bg-input)] hover:bg-[var(--status-red-soft)] active:opacity-80 border border-[var(--border-control)] transition-colors shrink-0";
+    "inline-flex items-center justify-center w-9 h-9 rounded-full text-[var(--status-red)] bg-[var(--bg-input)] hover:bg-[var(--status-red-soft)] active:opacity-80 border border-[var(--border-control)] transition-colors shrink-0";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* 1. HEADLINE & KONTAK (Wajib - 2-Column Metadata Grid) */}
       <section
         id="section-headline"
         onFocusCapture={() => setActiveSection("section-headline")}
-        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[22px] p-4 sm:p-5 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-headline",
           {
             hasError: hasHeadlineError,
@@ -412,22 +412,22 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           }
         )}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-[var(--border-hairline)]">
           <div className="flex items-start gap-3">
             <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0 mt-0.5">
               <SectionIcon id="section-headline" />
             </span>
             <div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+              <h2 className="font-display text-base sm:text-[17px] font-bold text-[var(--text-primary)]">
                 {t.headline.title}
               </h2>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              <p className="text-[13px] text-[var(--text-secondary)] mt-0.5">
                 {t.headline.desc}
               </p>
             </div>
           </div>
           <span
-            className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+            className={`px-2.5 py-1 rounded-full text-[13px] font-semibold ${
               showValidationErrors && hasHeadlineError
                 ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
                 : isHeadlineComplete
@@ -447,7 +447,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           <div>
             <label
               htmlFor="input-fullName"
-              className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
+              className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1.5"
             >
               {t.headline.fullNameLabel}{" "}
               <span className="text-[var(--status-red)]">*</span>
@@ -476,7 +476,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               <p
                 id="err-fullName"
                 role="alert"
-                className="mt-1.5 text-xs font-semibold text-[var(--status-red)]"
+                className="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]"
               >
                 {t.warningPrefix} {errors.fullName}
               </p>
@@ -487,7 +487,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             <div>
               <label
                 htmlFor="input-phone"
-                className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
+                className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1.5"
               >
                 {t.headline.phoneLabel}{" "}
                 <span className="text-[var(--status-red)]">*</span>
@@ -513,7 +513,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <p
                   id="err-phone"
                   role="alert"
-                  className="mt-1.5 text-xs font-semibold text-[var(--status-red)]"
+                  className="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]"
                 >
                   {t.warningPrefix} {errors.phone}
                 </p>
@@ -523,7 +523,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             <div>
               <label
                 htmlFor="input-email"
-                className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
+                className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1.5"
               >
                 {t.headline.emailLabel}{" "}
                 <span className="text-[var(--status-red)]">*</span>
@@ -549,7 +549,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <p
                   id="err-email"
                   role="alert"
-                  className="mt-1.5 text-xs font-semibold text-[var(--status-red)]"
+                  className="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]"
                 >
                   {t.warningPrefix} {errors.email}
                 </p>
@@ -559,7 +559,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             <div>
               <label
                 htmlFor="input-linkedin"
-                className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
+                className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1.5"
               >
                 {t.headline.linkedinLabel}
               </label>
@@ -576,7 +576,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
             <div>
               <label
                 htmlFor="input-portfolio"
-                className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
+                className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1.5"
               >
                 {t.headline.portfolioLabel}
               </label>
@@ -597,7 +597,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-summary"
         onFocusCapture={() => setActiveSection("section-summary")}
-        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[22px] p-4 sm:p-5 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-summary",
           {
             hasError: Boolean(errors.summary),
@@ -605,22 +605,22 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           }
         )}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-[var(--border-hairline)]">
           <div className="flex items-start gap-3">
             <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0 mt-0.5">
               <SectionIcon id="section-summary" />
             </span>
             <div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+              <h2 className="font-display text-base sm:text-[17px] font-bold text-[var(--text-primary)]">
                 {t.summary.title}
               </h2>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              <p className="text-[13px] text-[var(--text-secondary)] mt-0.5">
                 {t.summary.desc}
               </p>
             </div>
           </div>
           <span
-            className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+            className={`px-2.5 py-1 rounded-full text-[13px] font-semibold ${
               showValidationErrors && errors.summary
                 ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
                 : isSummaryComplete
@@ -640,7 +640,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <label
               htmlFor="input-summary"
-              className="block text-xs font-semibold text-[var(--text-primary)]"
+              className="block text-[13px] font-semibold text-[var(--text-primary)]"
             >
               {t.summary.label}{" "}
               <span className="text-[var(--status-red)]">*</span>
@@ -656,11 +656,11 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 }
                 aria-label={t.formatting.boldAria}
                 title={t.formatting.boldTitle}
-                className="inline-flex items-center justify-center h-7 px-2.5 rounded-full text-xs font-extrabold text-[var(--text-primary)] bg-[var(--bg-input)] hover:bg-[var(--bg-subtle)] active:opacity-80 border border-[var(--border-control)] transition-colors"
+                className="inline-flex items-center justify-center h-7 px-2.5 rounded-full text-[13px] font-extrabold text-[var(--text-primary)] bg-[var(--bg-input)] hover:bg-[var(--bg-subtle)] active:opacity-80 border border-[var(--border-control)] transition-colors"
               >
                 B
               </button>
-              <span className="text-xs text-[var(--text-secondary)]">
+              <span className="text-[13px] text-[var(--text-secondary)]">
                 {t.summary.wordCount(summaryWordCount)}
               </span>
             </div>
@@ -693,14 +693,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 : ""
             }`}
           />
-          <p className="mt-1.5 text-[11px] text-[var(--text-secondary)]">
+          <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
             {t.formatting.boldHint}
           </p>
           {showValidationErrors && errors.summary && (
             <p
               id="err-summary"
               role="alert"
-              className="mt-1.5 text-xs font-semibold text-[var(--status-red)]"
+              className="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]"
             >
               {t.warningPrefix} {errors.summary}
             </p>
@@ -712,7 +712,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-education"
         onFocusCapture={() => setActiveSection("section-education")}
-        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[22px] p-4 sm:p-5 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-education",
           {
             hasError: Boolean(errors.education),
@@ -720,22 +720,22 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           }
         )}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-[var(--border-hairline)]">
           <div className="flex items-start gap-3">
             <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0 mt-0.5">
               <SectionIcon id="section-education" />
             </span>
             <div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+              <h2 className="font-display text-base sm:text-[17px] font-bold text-[var(--text-primary)]">
                 {t.education.title}
               </h2>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              <p className="text-[13px] text-[var(--text-secondary)] mt-0.5">
                 {t.education.desc}
               </p>
             </div>
           </div>
           <span
-            className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+            className={`px-2.5 py-1 rounded-full text-[13px] font-semibold ${
               showValidationErrors && errors.education
                 ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
                 : isEducationComplete
@@ -754,7 +754,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         {showValidationErrors && errors.education && (
           <div
             role="alert"
-            className="mb-4 p-3 rounded-lg bg-[var(--status-red-soft)] border border-[var(--status-red)] text-xs font-semibold text-[var(--status-red)]"
+            className="mb-4 p-3 rounded-lg bg-[var(--status-red-soft)] border border-[var(--status-red)] text-[13px] font-semibold text-[var(--status-red)]"
           >
             {t.warningPrefix} {errors.education}
           </div>
@@ -771,7 +771,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 className="p-5 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <h3 className="text-[13px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     {t.education.itemTitle(index + 1)}
                   </h3>
                   {data.education.length > 1 && (
@@ -797,7 +797,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <div>
                   <label
                     htmlFor={`edu-inst-${edu.id}`}
-                    className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                    className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                   >
                     {t.education.instLabel}{" "}
                     <span className="text-[var(--status-red)]">*</span>
@@ -827,7 +827,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     }`}
                   />
                   {itemError?.institutionAndMajor && (
-                    <p className="mt-1 text-xs font-semibold text-[var(--status-red)]">
+                    <p className="mt-1 text-[13px] font-semibold text-[var(--status-red)]">
                       {itemError.institutionAndMajor}
                     </p>
                   )}
@@ -872,7 +872,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   <div>
                     <label
                       htmlFor={`edu-gpa-${edu.id}`}
-                      className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                      className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                     >
                       {t.education.gpaLabel}
                     </label>
@@ -897,7 +897,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   <div className="sm:col-span-2">
                     <label
                       htmlFor={`edu-coursework-${edu.id}`}
-                      className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                      className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                     >
                       {t.education.courseworkLabel}
                     </label>
@@ -956,7 +956,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-work"
         onFocusCapture={() => setActiveSection("section-work")}
-        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[22px] p-4 sm:p-5 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-work",
           {
             hasError: Boolean(errors.workExperience),
@@ -964,22 +964,22 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           }
         )}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3.5 border-b border-[var(--border-hairline)]">
           <div className="flex items-start gap-3">
             <span className="w-9 h-9 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0 mt-0.5">
               <SectionIcon id="section-work" />
             </span>
             <div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+              <h2 className="font-display text-base sm:text-[17px] font-bold text-[var(--text-primary)]">
                 {t.work.title}
               </h2>
-              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+              <p className="text-[13px] text-[var(--text-secondary)] mt-0.5">
                 {t.work.desc}
               </p>
             </div>
           </div>
           <span
-            className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+            className={`px-2.5 py-1 rounded-full text-[13px] font-semibold ${
               showValidationErrors && errors.workExperience
                 ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
                 : isWorkComplete
@@ -998,7 +998,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         {showValidationErrors && errors.workExperience && (
           <div
             role="alert"
-            className="mb-4 p-3 rounded-lg bg-[var(--status-red-soft)] border border-[var(--status-red)] text-xs font-semibold text-[var(--status-red)]"
+            className="mb-4 p-3 rounded-lg bg-[var(--status-red-soft)] border border-[var(--status-red)] text-[13px] font-semibold text-[var(--status-red)]"
           >
             {t.warningPrefix} {errors.workExperience}
           </div>
@@ -1015,7 +1015,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 className="p-5 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <h3 className="text-[13px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     {t.work.itemTitle(index + 1)}
                   </h3>
                   {data.workExperience.length > 1 && (
@@ -1042,7 +1042,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   <div>
                     <label
                       htmlFor={`work-company-${work.id}`}
-                      className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                      className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                     >
                       {t.work.companyLabel}{" "}
                       <span className="text-[var(--status-red)]">*</span>
@@ -1072,7 +1072,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       }`}
                     />
                     {itemError?.company && (
-                      <p className="mt-1 text-xs font-semibold text-[var(--status-red)]">
+                      <p className="mt-1 text-[13px] font-semibold text-[var(--status-red)]">
                         {itemError.company}
                       </p>
                     )}
@@ -1081,7 +1081,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   <div>
                     <label
                       htmlFor={`work-role-${work.id}`}
-                      className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                      className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                     >
                       {t.work.roleLabel}{" "}
                       <span className="text-[var(--status-red)]">*</span>
@@ -1109,7 +1109,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                       }`}
                     />
                     {itemError?.role && (
-                      <p className="mt-1 text-xs font-semibold text-[var(--status-red)]">
+                      <p className="mt-1 text-[13px] font-semibold text-[var(--status-red)]">
                         {itemError.role}
                       </p>
                     )}
@@ -1153,7 +1153,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
 
                 {/* Bullet Points */}
                 <div className="space-y-2 pt-1">
-                  <span className="block text-xs font-semibold text-[var(--text-primary)]">
+                  <span className="block text-[13px] font-semibold text-[var(--text-primary)]">
                     {t.work.bulletsLabel}
                   </span>
                   {work.bullets.map((bullet, bIndex) => (
@@ -1257,14 +1257,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-projects"
         onFocusCapture={() => setActiveSection("section-projects")}
-        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[22px] p-4 sm:p-5 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-projects"
         )}`}
       >
         <div
           className={`flex flex-wrap items-center justify-between gap-2 ${
             data.config.projectsEnabled
-              ? "pb-4 mb-4 border-b border-[var(--border-hairline)]"
+              ? "pb-3 mb-3.5 border-b border-[var(--border-hairline)]"
               : ""
           }`}
         >
@@ -1283,15 +1283,15 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               <SectionIcon id="section-projects" />
             </span>
             <div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+              <h2 className="font-display text-base sm:text-[17px] font-bold text-[var(--text-primary)]">
                 {t.projects.title}
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="text-[13px] text-[var(--text-secondary)]">
                 {t.projects.desc}
               </p>
             </div>
           </label>
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
+          <span className="px-3 py-1 rounded-full text-[13px] font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
             {t.badges.optional}
           </span>
         </div>
@@ -1304,7 +1304,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 className="p-5 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <h3 className="text-[13px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     {t.projects.itemTitle(index + 1)}
                   </h3>
                   {data.projects.length > 1 && (
@@ -1330,7 +1330,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <div>
                   <label
                     htmlFor={`proj-name-${proj.id}`}
-                    className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                    className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                   >
                     {t.projects.nameLabel}
                   </label>
@@ -1388,7 +1388,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 />
 
                 <div className="space-y-2 pt-1">
-                  <span className="block text-xs font-semibold text-[var(--text-primary)]">
+                  <span className="block text-[13px] font-semibold text-[var(--text-primary)]">
                     {t.projects.bulletsLabel}
                   </span>
                   {proj.bullets.map((bullet, bIndex) => (
@@ -1491,14 +1491,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-organization"
         onFocusCapture={() => setActiveSection("section-organization")}
-        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[22px] p-4 sm:p-5 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-organization"
         )}`}
       >
         <div
           className={`flex flex-wrap items-center justify-between gap-2 ${
             data.config.organizationEnabled
-              ? "pb-4 mb-4 border-b border-[var(--border-hairline)]"
+              ? "pb-3 mb-3.5 border-b border-[var(--border-hairline)]"
               : ""
           }`}
         >
@@ -1519,15 +1519,15 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               <SectionIcon id="section-organization" />
             </span>
             <div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+              <h2 className="font-display text-base sm:text-[17px] font-bold text-[var(--text-primary)]">
                 {t.organization.title}
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="text-[13px] text-[var(--text-secondary)]">
                 {t.organization.desc}
               </p>
             </div>
           </label>
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
+          <span className="px-3 py-1 rounded-full text-[13px] font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
             {t.badges.optional}
           </span>
         </div>
@@ -1540,7 +1540,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 className="p-5 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <h3 className="text-[13px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     {t.organization.itemTitle(index + 1)}
                   </h3>
                   {data.organizationExperience.length > 1 && (
@@ -1568,7 +1568,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   <div>
                     <label
                       htmlFor={`org-name-${org.id}`}
-                      className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                      className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                     >
                       {t.organization.nameLabel}
                     </label>
@@ -1596,7 +1596,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                   <div>
                     <label
                       htmlFor={`org-role-${org.id}`}
-                      className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                      className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                     >
                       {t.organization.roleLabel}
                     </label>
@@ -1661,7 +1661,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 />
 
                 <div className="space-y-2 pt-1">
-                  <span className="block text-xs font-semibold text-[var(--text-primary)]">
+                  <span className="block text-[13px] font-semibold text-[var(--text-primary)]">
                     {t.organization.bulletsLabel}
                   </span>
                   {org.bullets.map((bullet, bIndex) => (
@@ -1773,14 +1773,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-competition"
         onFocusCapture={() => setActiveSection("section-competition")}
-        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[22px] p-4 sm:p-5 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-competition"
         )}`}
       >
         <div
           className={`flex flex-wrap items-center justify-between gap-2 ${
             data.config.competitionEnabled
-              ? "pb-4 mb-4 border-b border-[var(--border-hairline)]"
+              ? "pb-3 mb-3.5 border-b border-[var(--border-hairline)]"
               : ""
           }`}
         >
@@ -1801,15 +1801,15 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               <SectionIcon id="section-competition" />
             </span>
             <div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+              <h2 className="font-display text-base sm:text-[17px] font-bold text-[var(--text-primary)]">
                 {t.competition.title}
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="text-[13px] text-[var(--text-secondary)]">
                 {t.competition.desc}
               </p>
             </div>
           </label>
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
+          <span className="px-3 py-1 rounded-full text-[13px] font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
             {t.badges.optional}
           </span>
         </div>
@@ -1824,7 +1824,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <div className="sm:col-span-7">
                   <label
                     htmlFor={`comp-name-${comp.id}`}
-                    className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                    className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                   >
                     {t.competition.nameLabel(index + 1)}
                   </label>
@@ -1852,7 +1852,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <div className="sm:col-span-3">
                   <label
                     htmlFor={`comp-year-${comp.id}`}
-                    className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                    className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                   >
                     {t.competition.yearLabel}
                   </label>
@@ -1927,14 +1927,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-certification"
         onFocusCapture={() => setActiveSection("section-certification")}
-        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[22px] p-4 sm:p-5 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-certification"
         )}`}
       >
         <div
           className={`flex flex-wrap items-center justify-between gap-2 ${
             data.config.certificationEnabled
-              ? "pb-4 mb-4 border-b border-[var(--border-hairline)]"
+              ? "pb-3 mb-3.5 border-b border-[var(--border-hairline)]"
               : ""
           }`}
         >
@@ -1955,15 +1955,15 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               <SectionIcon id="section-certification" />
             </span>
             <div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+              <h2 className="font-display text-base sm:text-[17px] font-bold text-[var(--text-primary)]">
                 {t.certification.title}
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="text-[13px] text-[var(--text-secondary)]">
                 {t.certification.desc}
               </p>
             </div>
           </label>
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
+          <span className="px-3 py-1 rounded-full text-[13px] font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
             {t.badges.optional}
           </span>
         </div>
@@ -1978,7 +1978,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <div className="sm:col-span-3">
                   <label
                     htmlFor={`cert-issuer-${cert.id}`}
-                    className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                    className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                   >
                     {t.certification.issuerLabel(index + 1)}
                   </label>
@@ -2003,7 +2003,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <div className="sm:col-span-4">
                   <label
                     htmlFor={`cert-name-${cert.id}`}
-                    className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                    className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                   >
                     {t.certification.nameLabel(index + 1)}
                   </label>
@@ -2028,7 +2028,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <div className="sm:col-span-3">
                   <label
                     htmlFor={`cert-date-${cert.id}`}
-                    className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                    className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                   >
                     {t.certification.dateLabel}
                   </label>
@@ -2102,14 +2102,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
       <section
         id="section-skills"
         onFocusCapture={() => setActiveSection("section-skills")}
-        className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
+        className={`bg-[var(--bg-surface)] border rounded-[22px] p-4 sm:p-5 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-skills"
         )}`}
       >
         <div
           className={`flex flex-wrap items-center justify-between gap-2 ${
             data.config.skillsEnabled
-              ? "pb-4 mb-4 border-b border-[var(--border-hairline)]"
+              ? "pb-3 mb-3.5 border-b border-[var(--border-hairline)]"
               : ""
           }`}
         >
@@ -2128,17 +2128,17 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               <SectionIcon id="section-skills" />
             </span>
             <div>
-              <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)]">
+              <h2 className="font-display text-base sm:text-[17px] font-bold text-[var(--text-primary)]">
                 {t.skills.title}
               </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
+              <p className="text-[13px] text-[var(--text-secondary)]">
                 {t.skills.descPrefix}
                 <strong>{t.skills.descBold}</strong>
                 {t.skills.descSuffix}
               </p>
             </div>
           </label>
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
+          <span className="px-3 py-1 rounded-full text-[13px] font-bold bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]">
             {t.badges.optional}
           </span>
         </div>
@@ -2153,7 +2153,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <div className="sm:col-span-4">
                   <label
                     htmlFor={`skill-cat-${skill.id}`}
-                    className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                    className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                   >
                     {t.skills.categoryLabel(index + 1)}
                   </label>
@@ -2180,7 +2180,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 <div className="sm:col-span-6">
                   <label
                     htmlFor={`skill-list-${skill.id}`}
-                    className="block text-xs font-semibold text-[var(--text-primary)] mb-1"
+                    className="block text-[13px] font-semibold text-[var(--text-primary)] mb-1"
                   >
                     {t.skills.listLabel}
                   </label>
