@@ -88,6 +88,8 @@ export interface CVData {
 
 export interface ValidationErrors {
   fullName?: string;
+  phone?: string;
+  email?: string;
   summary?: string;
   workExperience?: string;
   workItems?: Record<string, { company?: string; role?: string }>;

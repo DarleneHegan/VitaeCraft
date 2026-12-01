@@ -26,6 +26,9 @@ export function formatPeriodRange(
   const endFormatted = isCurrent ? present : formatSingle(endDate);
 
   if (startFormatted && endFormatted) {
+    if (startFormatted.toLowerCase() === endFormatted.toLowerCase()) {
+      return startFormatted;
+    }
     return `${startFormatted} - ${endFormatted}`;
   }
   if (startFormatted) {
@@ -125,22 +128,22 @@ export function createEmptyCVData(): CVData {
 
 export const SAMPLE_CV_DATA: CVData = {
   headline: {
-    fullName: "DARLENE HEGAN PRAWIRA",
-    phone: "+62 813-8000-0000",
-    email: "darlene.prawira@binus.ac.id",
-    linkedin: "linkedin.com/in/darlenehegan",
-    portfolio: "github.com/darlenehegan",
+    fullName: "your name",
+    phone: "+62 812-3456-7890",
+    email: "your name@email.com",
+    linkedin: "linkedin.com/in/your name",
+    portfolio: "github.com/your name",
   },
   summary:
-    "Mahasiswa Ilmu Komputer tingkat akhir di Binus University dengan fokus pada analisis data, rekayasa perangkat lunak, dan otomasi proses operasional perbankan. Terbiasa mengolah dataset transaksi berskala besar menggunakan SQL, Python, dan Power BI untuk menghasilkan laporan keputusan bisnis.",
+    "Mahasiswa Teknik Informatika tingkat akhir di Universitas Nusantara dengan fokus pada analisis data, rekayasa perangkat lunak, dan otomasi proses bisnis. Terbiasa mengolah dataset transaksi berskala besar menggunakan SQL, Python, dan Power BI untuk menghasilkan laporan keputusan bisnis.",
   education: [
     {
       id: "edu-sample-1",
-      institutionAndMajor: "Binus University - S1 Computer Science",
+      institutionAndMajor: "Universitas XXXXX - S1 Teknik Informatika",
       startDate: "2023-08",
       endDate: "",
       isCurrent: true,
-      gpa: "3.88 / 4.00",
+      gpa: "3.85 / 4.00",
       relevantCoursework:
         "Struktur Data, Sistem Basis Data, Rekayasa Perangkat Lunak, Pembelajaran Mesin",
     },
@@ -148,21 +151,21 @@ export const SAMPLE_CV_DATA: CVData = {
   workExperience: [
     {
       id: "work-sample-1",
-      company: "PT Bank CIMB Niaga Tbk",
+      company: "PT XXXXX",
       role: "Operational & Data Analytics Intern",
       startDate: "2026-05",
       endDate: "",
       isCurrent: true,
       bullets: [
-        "Menerapkan manajemen operasional harian dan menyusun laporan rekonsiliasi data transaksi cabang secara otomatis menggunakan query SQL dan makro Excel.",
-        "Merancang dasbor pemantauan SLA layanan nasabah di Power BI yang memangkas waktu kompilasi laporan mingguan tim dari 4 jam menjadi 30 menit.",
+        "Menerapkan manajemen operasional harian dan menyusun laporan rekonsiliasi data transaksi secara otomatis menggunakan query SQL dan makro Excel.",
+        "Merancang dasbor pemantauan SLA layanan pelanggan di Power BI yang memangkas waktu kompilasi laporan mingguan tim dari 4 jam menjadi 30 menit.",
       ],
     },
   ],
   projects: [
     {
       id: "proj-sample-1",
-      name: "Sistem Klasifikasi Keluhan Nasabah Berbasis NLP",
+      name: "Project XXXXX",
       startDate: "2026-01",
       endDate: "2026-04",
       isCurrent: false,
@@ -175,7 +178,7 @@ export const SAMPLE_CV_DATA: CVData = {
   organizationExperience: [
     {
       id: "org-sample-1",
-      organization: "Google Developer Groups on Campus (GDGoC) Binus",
+      organization: "Himpunan Mahasiswa Teknik Informatika (HMTI)",
       role: "Core Team - Data & Machine Learning Track",
       startDate: "2024-09",
       endDate: "2025-08",
@@ -190,14 +193,14 @@ export const SAMPLE_CV_DATA: CVData = {
     {
       id: "comp-sample-1",
       achievementAndName:
-        "Finalis 10 Besar Nasional - Kompetisi Analitik Data Gemastik",
+        "Finalis 10 Besar Nasional - Kompetisi Analitik Data Nasional",
       year: "2025",
     },
   ],
   certifications: [
     {
       id: "cert-sample-1",
-      issuer: "Google Cloud",
+      issuer: "Cloud Academy",
       name: "Associate Cloud Engineer Certification",
       date: "Nov 2025",
     },
@@ -233,22 +236,22 @@ export const SAMPLE_CV_DATA: CVData = {
 
 export const SAMPLE_CV_DATA_EN: CVData = {
   headline: {
-    fullName: "DARLENE HEGAN PRAWIRA",
-    phone: "+62 813-8000-0000",
-    email: "darlene.prawira@binus.ac.id",
-    linkedin: "linkedin.com/in/darlenehegan",
-    portfolio: "github.com/darlenehegan",
+    fullName: "RAKA PRATAMA",
+    phone: "+62 812-3456-7890",
+    email: "raka.pratama@email.com",
+    linkedin: "linkedin.com/in/rakapratama",
+    portfolio: "github.com/rakapratama",
   },
   summary:
-    "Final-year Computer Science student at Binus University focused on data analytics, software engineering, and banking operations automation. Experienced in processing large-scale transaction datasets using SQL, Python, and Power BI to deliver actionable business reports.",
+    "Final-year Computer Science student at Nusantara University focused on data analytics, software engineering, and business operations automation. Experienced in processing large-scale transaction datasets using SQL, Python, and Power BI to deliver actionable business reports.",
   education: [
     {
       id: "edu-sample-1",
-      institutionAndMajor: "Binus University - B.S. in Computer Science",
+      institutionAndMajor: "Nusantara University - B.S. in Computer Science",
       startDate: "2023-08",
       endDate: "",
       isCurrent: true,
-      gpa: "3.88 / 4.00",
+      gpa: "3.85 / 4.00",
       relevantCoursework:
         "Data Structures, Database Systems, Software Engineering, Machine Learning",
     },
@@ -256,13 +259,13 @@ export const SAMPLE_CV_DATA_EN: CVData = {
   workExperience: [
     {
       id: "work-sample-1",
-      company: "PT Bank CIMB Niaga Tbk",
+      company: "PT Nusantara Teknologi Digital",
       role: "Operational & Data Analytics Intern",
       startDate: "2026-05",
       endDate: "",
       isCurrent: true,
       bullets: [
-        "Managed daily branch operations and automated transaction data reconciliation reports using SQL queries and Excel macros.",
+        "Managed daily operations and automated transaction data reconciliation reports using SQL queries and Excel macros.",
         "Designed a customer service SLA monitoring dashboard in Power BI that reduced weekly team report compilation time from 4 hours to 30 minutes.",
       ],
     },
@@ -283,7 +286,7 @@ export const SAMPLE_CV_DATA_EN: CVData = {
   organizationExperience: [
     {
       id: "org-sample-1",
-      organization: "Google Developer Groups on Campus (GDGoC) Binus",
+      organization: "Informatics Student Association (HMTI)",
       role: "Core Team - Data & Machine Learning Track",
       startDate: "2024-09",
       endDate: "2025-08",
@@ -298,14 +301,14 @@ export const SAMPLE_CV_DATA_EN: CVData = {
     {
       id: "comp-sample-1",
       achievementAndName:
-        "Top 10 National Finalist - Gemastik Data Analytics Competition",
+        "Top 10 National Finalist - National Data Analytics Competition",
       year: "2025",
     },
   ],
   certifications: [
     {
       id: "cert-sample-1",
-      issuer: "Google Cloud",
+      issuer: "Cloud Academy",
       name: "Associate Cloud Engineer Certification",
       date: "Nov 2025",
     },
@@ -358,6 +361,16 @@ export function validateCVData(
   if (!data.headline.fullName.trim()) {
     errors.fullName = v.fullNameRequired;
     missingMessages.push(v.fullNameMissing);
+  }
+
+  if (!data.headline.phone.trim()) {
+    errors.phone = v.phoneRequired;
+    missingMessages.push(v.phoneMissing);
+  }
+
+  if (!data.headline.email.trim()) {
+    errors.email = v.emailRequired;
+    missingMessages.push(v.emailMissing);
   }
 
   if (!data.summary.trim()) {
@@ -506,7 +519,7 @@ export function getContactParts(data: CVData): string[] {
 }
 
 export function getCombinedWorkExperiences(data: CVData): WorkExperienceItem[] {
-  const baseWork = data.workExperience.filter(
+  return data.workExperience.filter(
     (w) =>
       Boolean(w.company.trim()) ||
       Boolean(w.role.trim()) ||
@@ -514,30 +527,6 @@ export function getCombinedWorkExperiences(data: CVData): WorkExperienceItem[] {
       Boolean(w.endDate.trim()) ||
       w.bullets.some((b) => Boolean(b.trim()))
   );
-
-  if (data.config.organizationEnabled && data.config.mergeOrganizationIntoWork) {
-    const mergedOrg: WorkExperienceItem[] = data.organizationExperience
-      .filter(
-        (o) =>
-          Boolean(o.organization.trim()) ||
-          Boolean(o.role.trim()) ||
-          Boolean(o.startDate.trim()) ||
-          Boolean(o.endDate.trim()) ||
-          o.bullets.some((b) => Boolean(b.trim()))
-      )
-      .map((o) => ({
-        id: o.id,
-        company: o.organization,
-        role: o.role,
-        startDate: o.startDate,
-        endDate: o.endDate,
-        isCurrent: o.isCurrent,
-        bullets: o.bullets,
-      }));
-    return [...baseWork, ...mergedOrg];
-  }
-
-  return baseWork;
 }
 
 export function getFormattedFileName(

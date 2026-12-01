@@ -265,12 +265,8 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
       });
     }
 
-    // 6. ORGANIZATION EXPERIENCE (Unmerged)
-    if (
-      data.config.organizationEnabled &&
-      !data.config.mergeOrganizationIntoWork &&
-      validOrgs.length > 0
-    ) {
+    // 6. ORGANIZATION EXPERIENCE
+    if (data.config.organizationEnabled && validOrgs.length > 0) {
       validOrgs.forEach((org, idx) => {
         const period = formatPeriodRange(
           org.startDate,

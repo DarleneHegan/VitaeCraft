@@ -197,6 +197,18 @@ export default function HomePage() {
         });
         return;
       }
+      if (!cvData.headline.phone.trim()) {
+        const el = document.getElementById("input-phone");
+        el?.focus();
+        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      if (!cvData.headline.email.trim()) {
+        const el = document.getElementById("input-email");
+        el?.focus();
+        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
       if (!cvData.summary.trim()) {
         const el = document.getElementById("input-summary");
         el?.focus();

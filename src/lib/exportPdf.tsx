@@ -290,10 +290,8 @@ const CVPdfDocument: React.FC<{ data: CVData; lang: Language }> = ({
           </View>
         )}
 
-        {/* 6. Organization Experience (Unmerged) */}
-        {data.config.organizationEnabled &&
-          !data.config.mergeOrganizationIntoWork &&
-          validOrgs.length > 0 && (
+        {/* 6. Organization Experience */}
+        {data.config.organizationEnabled && validOrgs.length > 0 && (
             <View style={styles.section}>
               <Text style={styles.sectionHeading}>
                 {t.organizationExperience}

@@ -295,7 +295,7 @@ export async function generateAndDownloadDocx(
     });
   }
 
-  // 6. Organization Experience (Optional, when not merged)
+  // 6. Organization Experience (Optional)
   const validOrgs = data.organizationExperience.filter(
     (o) =>
       Boolean(o.organization.trim()) ||
@@ -304,11 +304,7 @@ export async function generateAndDownloadDocx(
       Boolean(o.endDate.trim()) ||
       o.bullets.some((b) => Boolean(b.trim()))
   );
-  if (
-    data.config.organizationEnabled &&
-    !data.config.mergeOrganizationIntoWork &&
-    validOrgs.length > 0
-  ) {
+  if (data.config.organizationEnabled && validOrgs.length > 0) {
     paragraphs.push(createSectionHeading(t.organizationExperience));
     validOrgs.forEach((org, index) => {
       const period = formatPeriodRange(

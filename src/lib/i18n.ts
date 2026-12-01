@@ -89,6 +89,10 @@ export interface Translations {
   validation: {
     fullNameRequired: string;
     fullNameMissing: string;
+    phoneRequired: string;
+    phoneMissing: string;
+    emailRequired: string;
+    emailMissing: string;
     summaryRequired: string;
     summaryMissing: string;
     eduInstRequired: string;
@@ -293,7 +297,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         `Gagal membuat file ${format}: ${detail}`,
       downloadErrorFallback: "Terjadi kendala saat membuat file.",
       sampleLoaded:
-        "Contoh data CV (Darlene Hegan Prawira) berhasil dimuat ke dalam form.",
+        "Contoh data CV (Raka Pratama) berhasil dimuat ke dalam form.",
       formCleared: "Semua kolom form telah dikosongkan.",
       jumpToEmpty: "Lompat ke Kolom Kosong",
       closeStatus: "Tutup pesan status",
@@ -371,6 +375,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     validation: {
       fullNameRequired: "Nama lengkap wajib diisi sebelum mengunduh CV.",
       fullNameMissing: "Nama Lengkap pada bagian Headline & Kontak",
+      phoneRequired: "Nomor HP / WhatsApp wajib diisi sebelum mengunduh CV.",
+      phoneMissing: "No. HP / WhatsApp pada bagian Headline & Kontak",
+      emailRequired: "Alamat email wajib diisi sebelum mengunduh CV.",
+      emailMissing: "Alamat Email pada bagian Headline & Kontak",
       summaryRequired:
         "Ringkasan profil (Summary) wajib diisi sebelum mengunduh CV.",
       summaryMissing: "Summary (Ringkasan Profil)",
@@ -414,13 +422,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         currentLabel: "Masih berlangsung (Saat Ini)",
       },
       headline: {
-        title: "1. Headline & Kontak",
+        title: "Headline & Kontak",
         desc: "Nama dirender rata tengah huruf kapital tebal. Hanya kontak yang diisi yang akan ditampilkan dengan pemisah garis vertikal.",
         fullNameLabel: "Nama Lengkap",
-        fullNamePlaceholder: "Contoh: Darlene Hegan Prawira",
-        phoneLabel: "No. HP / WhatsApp (Opsional)",
-        phonePlaceholder: "Contoh: +62 813-8000-0000",
-        emailLabel: "Alamat Email (Opsional)",
+        fullNamePlaceholder: "Contoh: Raka Pratama",
+        phoneLabel: "No. HP / WhatsApp",
+        phonePlaceholder: "Contoh: +62 812-3456-7890",
+        emailLabel: "Alamat Email",
         emailPlaceholder: "Contoh: nama@email.com",
         linkedinLabel: "URL LinkedIn (Opsional)",
         linkedinPlaceholder: "Contoh: linkedin.com/in/username",
@@ -428,7 +436,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         portfolioPlaceholder: "Contoh: github.com/username",
       },
       summary: {
-        title: "2. Ringkasan Profil (Summary)",
+        title: "Ringkasan Profil",
         desc: "Ringkasan profil profesional wajib diisi dalam satu paragraf padat.",
         label: "Ringkasan Profil Profesional",
         wordCount: (count) => `${count} kata (disarankan 30-70 kata)`,
@@ -436,26 +444,26 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           "Tuliskan latar belakang pendidikan atau bidang keahlian utama, fokus peran yang dilamar, serta perangkat atau metode yang Anda kuasai...",
       },
       education: {
-        title: "3. Pendidikan (Education)",
+        title: "Pendidikan",
         desc: "Riwayat pendidikan formal. Minimal 1 institusi dan jurusan wajib diisi.",
         itemTitle: (n) => `Pendidikan #${n}`,
         deleteAria: (n) => `Hapus Pendidikan #${n}`,
         instLabel: "Nama Institusi & Jurusan",
-        instPlaceholder: "Contoh: Binus University - S1 Computer Science",
+        instPlaceholder: "Contoh: Universitas Nusantara - S1 Teknik Informatika",
         gpaLabel: "IPK / GPA (Opsional)",
-        gpaPlaceholder: "Contoh: 3.88 / 4.00",
+        gpaPlaceholder: "Contoh: 3.85 / 4.00",
         courseworkLabel: "Mata Kuliah Relevan (Opsional)",
         courseworkPlaceholder:
           "Contoh: Struktur Data, Sistem Basis Data, Rekayasa Perangkat Lunak",
         addBtn: "Tambah Pendidikan",
       },
       work: {
-        title: "4. Pengalaman Kerja (Work Experience)",
+        title: "Pengalaman Kerja",
         desc: "Pengalaman kerja, magang, atau paruh waktu. Minimal 1 pengalaman kerja wajib diisi.",
         itemTitle: (n) => `Pengalaman Kerja #${n}`,
         deleteAria: (n) => `Hapus Pengalaman Kerja #${n}`,
         companyLabel: "Nama Perusahaan / Instansi",
-        companyPlaceholder: "Contoh: PT Bank CIMB Niaga Tbk",
+        companyPlaceholder: "Contoh: PT Nusantara Teknologi Digital",
         roleLabel: "Jabatan / Role (Dirender Miring)",
         rolePlaceholder: "Contoh: Operational & Data Analytics Intern",
         bulletsLabel: "Daftar Poin Jobdesk & Pencapaian",
@@ -469,13 +477,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         addBtn: "Tambah Pengalaman Kerja",
       },
       projects: {
-        title: "5. Proyek (Projects)",
+        title: "Proyek",
         desc: "Daftar proyek portofolio, akademik, atau inisiatif mandiri.",
         itemTitle: (n) => `Proyek #${n}`,
         deleteAria: (n) => `Hapus Proyek #${n}`,
         nameLabel: "Nama Proyek",
         namePlaceholder:
-          "Contoh: Sistem Klasifikasi Keluhan Nasabah Berbasis NLP",
+          "Contoh: Sistem Klasifikasi Keluhan Pelanggan Berbasis NLP",
         bulletsLabel: "Deskripsi & Hasil Proyek",
         bulletAria: (bIndex, itemIndex) =>
           `Poin Proyek #${bIndex} untuk Proyek #${itemIndex}`,
@@ -489,7 +497,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           "Bagian Proyek dinonaktifkan. Centang kotak di atas untuk menambahkan daftar proyek ke CV Anda.",
       },
       organization: {
-        title: "6. Pengalaman Organisasi",
+        title: "Pengalaman Organisasi",
         desc: "Pengalaman organisasi kemahasiswaan, komunitas, atau kepanitiaan.",
         mergeTitle: "Gabungkan ke dalam Pengalaman Kerja",
         mergeDesc:
@@ -498,7 +506,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         deleteAria: (n) => `Hapus Organisasi #${n}`,
         nameLabel: "Nama Organisasi / Komunitas",
         namePlaceholder:
-          "Contoh: Google Developer Groups on Campus (GDGoC) Binus",
+          "Contoh: Himpunan Mahasiswa Teknik Informatika (HMTI)",
         roleLabel: "Jabatan / Posisi (Dirender Miring)",
         rolePlaceholder:
           "Contoh: Core Team - Data & Machine Learning Track",
@@ -515,11 +523,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           "Bagian Pengalaman Organisasi dinonaktifkan. Centang kotak di atas untuk menyertakan riwayat organisasi.",
       },
       competition: {
-        title: "7. Pengalaman Kompetisi",
+        title: "Pengalaman Kompetisi",
         desc: "Format baris ringkas: Pencapaian & Nama Kompetisi di kiri, Tahun di kanan.",
         nameLabel: (n) => `Pencapaian & Nama Kompetisi #${n}`,
         namePlaceholder:
-          "Contoh: Finalis 10 Besar Nasional - Gemastik Analitik Data",
+          "Contoh: Finalis 10 Besar Nasional - Kompetisi Analitik Data Nasional",
         yearLabel: "Tahun (Rata Kanan)",
         yearPlaceholder: "Contoh: 2025",
         deleteAria: (n) => `Hapus Kompetisi #${n}`,
@@ -529,10 +537,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           "Bagian Pengalaman Kompetisi dinonaktifkan. Centang kotak di atas untuk menampilkan daftar prestasi lomba.",
       },
       certification: {
-        title: "8. Sertifikasi (Certification)",
+        title: "Sertifikasi",
         desc: "Format baris ringkas: Penerbit & Nama Sertifikat di kiri, Bulan/Tahun di kanan.",
         issuerLabel: (n) => `Penerbit #${n}`,
-        issuerPlaceholder: "Contoh: Google Cloud",
+        issuerPlaceholder: "Contoh: Cloud Academy",
         nameLabel: (n) => `Nama Sertifikat #${n}`,
         namePlaceholder: "Contoh: Associate Cloud Engineer",
         dateLabel: "Bulan / Tahun",
@@ -544,7 +552,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           "Bagian Sertifikasi dinonaktifkan. Centang kotak di atas untuk menambahkan daftar sertifikasi resmi.",
       },
       skills: {
-        title: "9. Keahlian (Skills)",
+        title: "Keahlian",
         descPrefix: "Dirender dalam format: ",
         descBold: "Nama Kategori:",
         descSuffix: " Keahlian 1, Keahlian 2, Keahlian 3",
@@ -594,7 +602,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         `Failed to create ${format} file: ${detail}`,
       downloadErrorFallback: "An error occurred while generating the file.",
       sampleLoaded:
-        "Sample CV data (Darlene Hegan Prawira) has been loaded into the form.",
+        "Sample CV data (Raka Pratama) has been loaded into the form.",
       formCleared: "All form fields have been cleared.",
       jumpToEmpty: "Jump to Empty Field",
       closeStatus: "Close status message",
@@ -671,6 +679,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     validation: {
       fullNameRequired: "Full name is required before downloading the CV.",
       fullNameMissing: "Full Name in Headline & Contact",
+      phoneRequired: "Phone / WhatsApp number is required before downloading the CV.",
+      phoneMissing: "Phone / WhatsApp in Headline & Contact",
+      emailRequired: "Email address is required before downloading the CV.",
+      emailMissing: "Email Address in Headline & Contact",
       summaryRequired:
         "Professional summary is required before downloading the CV.",
       summaryMissing: "Summary",
@@ -714,13 +726,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         currentLabel: "Currently ongoing (Present)",
       },
       headline: {
-        title: "1. Headline & Contact",
+        title: "Headline & Contact",
         desc: "Your name is rendered centered in bold uppercase. Only filled contact fields are shown separated by vertical bars.",
         fullNameLabel: "Full Name",
-        fullNamePlaceholder: "Example: Darlene Hegan Prawira",
-        phoneLabel: "Phone / WhatsApp (Optional)",
-        phonePlaceholder: "Example: +62 813-8000-0000",
-        emailLabel: "Email Address (Optional)",
+        fullNamePlaceholder: "Example: Raka Pratama",
+        phoneLabel: "Phone / WhatsApp",
+        phonePlaceholder: "Example: +62 812-3456-7890",
+        emailLabel: "Email Address",
         emailPlaceholder: "Example: name@email.com",
         linkedinLabel: "LinkedIn URL (Optional)",
         linkedinPlaceholder: "Example: linkedin.com/in/username",
@@ -728,7 +740,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         portfolioPlaceholder: "Example: github.com/username",
       },
       summary: {
-        title: "2. Summary",
+        title: "Summary",
         desc: "A concise one-paragraph professional profile summary is required.",
         label: "Professional Profile Summary",
         wordCount: (count) => `${count} words (recommended 30-70 words)`,
@@ -736,26 +748,26 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           "Describe your educational background or core expertise, target role focus, and key tools or methodologies you master...",
       },
       education: {
-        title: "3. Education",
+        title: "Education",
         desc: "Formal education history. At least 1 institution and major is required.",
         itemTitle: (n) => `Education #${n}`,
         deleteAria: (n) => `Delete Education #${n}`,
         instLabel: "Institution & Major",
-        instPlaceholder: "Example: Binus University - B.S. in Computer Science",
+        instPlaceholder: "Example: Nusantara University - B.S. in Computer Science",
         gpaLabel: "GPA (Optional)",
-        gpaPlaceholder: "Example: 3.88 / 4.00",
+        gpaPlaceholder: "Example: 3.85 / 4.00",
         courseworkLabel: "Relevant Coursework (Optional)",
         courseworkPlaceholder:
           "Example: Data Structures, Database Systems, Software Engineering",
         addBtn: "Add Education",
       },
       work: {
-        title: "4. Work Experience",
+        title: "Work Experience",
         desc: "Full-time, internship, or part-time experience. At least 1 entry is required.",
         itemTitle: (n) => `Work Experience #${n}`,
         deleteAria: (n) => `Delete Work Experience #${n}`,
         companyLabel: "Company / Organization Name",
-        companyPlaceholder: "Example: PT Bank CIMB Niaga Tbk",
+        companyPlaceholder: "Example: PT Nusantara Teknologi Digital",
         roleLabel: "Job Title / Role (Rendered Italic)",
         rolePlaceholder: "Example: Operational & Data Analytics Intern",
         bulletsLabel: "Responsibilities & Achievements",
@@ -769,7 +781,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         addBtn: "Add Work Experience",
       },
       projects: {
-        title: "5. Projects",
+        title: "Projects",
         desc: "Portfolio, academic, or independent initiative projects.",
         itemTitle: (n) => `Project #${n}`,
         deleteAria: (n) => `Delete Project #${n}`,
@@ -789,7 +801,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           "Projects section is disabled. Check the box above to include your project list in the CV.",
       },
       organization: {
-        title: "6. Organization Experience",
+        title: "Organization Experience",
         desc: "Student organizations, communities, or committee experience.",
         mergeTitle: "Merge into Work Experience",
         mergeDesc:
@@ -798,7 +810,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         deleteAria: (n) => `Delete Organization #${n}`,
         nameLabel: "Organization / Community Name",
         namePlaceholder:
-          "Example: Google Developer Groups on Campus (GDGoC) Binus",
+          "Example: Informatics Student Association (HMTI)",
         roleLabel: "Role / Position (Rendered Italic)",
         rolePlaceholder: "Example: Core Team - Data & Machine Learning Track",
         bulletsLabel: "Contributions & Activities",
@@ -814,11 +826,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           "Organization Experience section is disabled. Check the box above to include organization history.",
       },
       competition: {
-        title: "7. Competition Experience",
+        title: "Competition Experience",
         desc: "Compact row format: Achievement & Competition Name on the left, Year on the right.",
         nameLabel: (n) => `Achievement & Competition Name #${n}`,
         namePlaceholder:
-          "Example: Top 10 National Finalist - Gemastik Data Analytics",
+          "Example: Top 10 National Finalist - National Data Analytics Competition",
         yearLabel: "Year (Right-aligned)",
         yearPlaceholder: "Example: 2025",
         deleteAria: (n) => `Delete Competition #${n}`,
@@ -828,10 +840,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           "Competition Experience section is disabled. Check the box above to display competition achievements.",
       },
       certification: {
-        title: "8. Certification",
+        title: "Certification",
         desc: "Compact row format: Issuer & Certificate Name on the left, Month/Year on the right.",
         issuerLabel: (n) => `Issuer #${n}`,
-        issuerPlaceholder: "Example: Google Cloud",
+        issuerPlaceholder: "Example: Cloud Academy",
         nameLabel: (n) => `Certificate Name #${n}`,
         namePlaceholder: "Example: Associate Cloud Engineer",
         dateLabel: "Month / Year",
@@ -843,7 +855,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           "Certification section is disabled. Check the box above to add official certifications.",
       },
       skills: {
-        title: "9. Skills (Grouped Tech Stack)",
+        title: "Skills",
         descPrefix: "Rendered in format: ",
         descBold: "Category Name:",
         descSuffix: " Skill 1, Skill 2, Skill 3",

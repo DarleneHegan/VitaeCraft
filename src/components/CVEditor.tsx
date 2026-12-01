@@ -263,7 +263,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
     return "border-[var(--border-hairline)]";
   };
 
-  const isHeadlineComplete = Boolean(data.headline.fullName.trim());
+  const isHeadlineComplete =
+    Boolean(data.headline.fullName.trim()) &&
+    Boolean(data.headline.phone.trim()) &&
+    Boolean(data.headline.email.trim());
+  const hasHeadlineError = Boolean(
+    errors.fullName || errors.phone || errors.email
+  );
   const isSummaryComplete = Boolean(data.summary.trim());
   const isEducationComplete = data.education.some((e) =>
     Boolean(e.institutionAndMajor.trim())
@@ -294,7 +300,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         className={`bg-[var(--bg-surface)] border rounded-[28px] p-5 sm:p-6 shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all ${getSectionBorderClass(
           "section-headline",
           {
-            hasError: Boolean(errors.fullName),
+            hasError: hasHeadlineError,
             isMandatoryComplete: isHeadlineComplete,
           }
         )}`}
@@ -315,14 +321,14 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           </div>
           <span
             className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
-              showValidationErrors && errors.fullName
+              showValidationErrors && hasHeadlineError
                 ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
                 : isHeadlineComplete
                 ? "bg-[var(--accent-lime)] text-[#111317]"
                 : "bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)]"
             }`}
           >
-            {showValidationErrors && errors.fullName
+            {showValidationErrors && hasHeadlineError
               ? t.badges.requiredIncomplete
               : isHeadlineComplete
               ? t.badges.requiredComplete
@@ -376,7 +382,8 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 htmlFor="input-phone"
                 className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
               >
-                {t.headline.phoneLabel}
+                {t.headline.phoneLabel}{" "}
+                <span className="text-[var(--status-red)]">*</span>
               </label>
               <input
                 id="input-phone"
@@ -384,8 +391,26 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 value={data.headline.phone}
                 onChange={(e) => updateHeadline("phone", e.target.value)}
                 placeholder={t.headline.phonePlaceholder}
-                className={inputBaseClass}
+                aria-required="true"
+                aria-invalid={Boolean(showValidationErrors && errors.phone)}
+                aria-describedby={
+                  showValidationErrors && errors.phone ? "err-phone" : undefined
+                }
+                className={`${inputBaseClass} ${
+                  showValidationErrors && errors.phone
+                    ? "border-[var(--status-red)] bg-[var(--status-red-soft)]"
+                    : ""
+                }`}
               />
+              {showValidationErrors && errors.phone && (
+                <p
+                  id="err-phone"
+                  role="alert"
+                  className="mt-1.5 text-xs font-semibold text-[var(--status-red)]"
+                >
+                  {t.warningPrefix} {errors.phone}
+                </p>
+              )}
             </div>
 
             <div>
@@ -393,7 +418,8 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 htmlFor="input-email"
                 className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5"
               >
-                {t.headline.emailLabel}
+                {t.headline.emailLabel}{" "}
+                <span className="text-[var(--status-red)]">*</span>
               </label>
               <input
                 id="input-email"
@@ -401,8 +427,26 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 value={data.headline.email}
                 onChange={(e) => updateHeadline("email", e.target.value)}
                 placeholder={t.headline.emailPlaceholder}
-                className={inputBaseClass}
+                aria-required="true"
+                aria-invalid={Boolean(showValidationErrors && errors.email)}
+                aria-describedby={
+                  showValidationErrors && errors.email ? "err-email" : undefined
+                }
+                className={`${inputBaseClass} ${
+                  showValidationErrors && errors.email
+                    ? "border-[var(--status-red)] bg-[var(--status-red-soft)]"
+                    : ""
+                }`}
               />
+              {showValidationErrors && errors.email && (
+                <p
+                  id="err-email"
+                  role="alert"
+                  className="mt-1.5 text-xs font-semibold text-[var(--status-red)]"
+                >
+                  {t.warningPrefix} {errors.email}
+                </p>
+              )}
             </div>
 
             <div>
@@ -1100,7 +1144,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           "section-projects"
         )}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 ${
+            data.config.projectsEnabled
+              ? "pb-4 mb-4 border-b border-[var(--border-hairline)]"
+              : ""
+          }`}
+        >
           <label
             htmlFor="toggle-projects"
             className="inline-flex items-center gap-3 min-h-[44px]"
@@ -1129,7 +1179,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           </span>
         </div>
 
-        {data.config.projectsEnabled ? (
+        {data.config.projectsEnabled && (
           <div className="space-y-4">
             {data.projects.map((proj, index) => (
               <div
@@ -1335,14 +1385,10 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               <span>{t.projects.addBtn}</span>
             </button>
           </div>
-        ) : (
-          <p className="text-xs text-[var(--text-secondary)] italic">
-            {t.projects.disabledMsg}
-          </p>
         )}
       </section>
 
-      {/* 6. ORGANIZATION EXPERIENCE (Opsional + Merge Toggle) */}
+      {/* 6. ORGANIZATION EXPERIENCE (Opsional) */}
       <section
         id="section-organization"
         onFocusCapture={() => setActiveSection("section-organization")}
@@ -1350,7 +1396,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           "section-organization"
         )}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 ${
+            data.config.organizationEnabled
+              ? "pb-4 mb-4 border-b border-[var(--border-hairline)]"
+              : ""
+          }`}
+        >
           <label
             htmlFor="toggle-organization"
             className="inline-flex items-center gap-3 min-h-[44px]"
@@ -1381,32 +1433,8 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           </span>
         </div>
 
-        {data.config.organizationEnabled ? (
+        {data.config.organizationEnabled && (
           <div className="space-y-4">
-            {/* Merge into Work Experience Toggle Banner */}
-            <div className="p-3.5 rounded-xl bg-[var(--accent-blue-soft)] border border-[var(--accent-blue)]/20">
-              <label
-                htmlFor="toggle-merge-org"
-                className="flex items-start sm:items-center gap-3 min-h-[36px]"
-              >
-                <input
-                  id="toggle-merge-org"
-                  type="checkbox"
-                  checked={data.config.mergeOrganizationIntoWork}
-                  onChange={(e) =>
-                    toggleConfig("mergeOrganizationIntoWork", e.target.checked)
-                  }
-                  className="w-5 h-5 mt-0.5 sm:mt-0 rounded accent-[var(--accent-blue)] border border-[var(--border-control)]"
-                />
-                <div className="text-xs text-[var(--accent-blue-text)]">
-                  <span className="font-bold block">
-                    {t.organization.mergeTitle}
-                  </span>
-                  <span>{t.organization.mergeDesc}</span>
-                </div>
-              </label>
-            </div>
-
             {data.organizationExperience.map((org, index) => (
               <div
                 key={org.id}
@@ -1656,10 +1684,6 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               <span>{t.organization.addBtn}</span>
             </button>
           </div>
-        ) : (
-          <p className="text-xs text-[var(--text-secondary)] italic">
-            {t.organization.disabledMsg}
-          </p>
         )}
       </section>
 
@@ -1671,7 +1695,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           "section-competition"
         )}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 ${
+            data.config.competitionEnabled
+              ? "pb-4 mb-4 border-b border-[var(--border-hairline)]"
+              : ""
+          }`}
+        >
           <label
             htmlFor="toggle-competition"
             className="inline-flex items-center gap-3 min-h-[44px]"
@@ -1702,7 +1732,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           </span>
         </div>
 
-        {data.config.competitionEnabled ? (
+        {data.config.competitionEnabled && (
           <div className="space-y-3">
             {data.competitionExperience.map((comp, index) => (
               <div
@@ -1808,10 +1838,6 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               <span>{t.competition.addBtn}</span>
             </button>
           </div>
-        ) : (
-          <p className="text-xs text-[var(--text-secondary)] italic">
-            {t.competition.disabledMsg}
-          </p>
         )}
       </section>
 
@@ -1823,7 +1849,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           "section-certification"
         )}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 ${
+            data.config.certificationEnabled
+              ? "pb-4 mb-4 border-b border-[var(--border-hairline)]"
+              : ""
+          }`}
+        >
           <label
             htmlFor="toggle-certification"
             className="inline-flex items-center gap-3 min-h-[44px]"
@@ -1854,7 +1886,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           </span>
         </div>
 
-        {data.config.certificationEnabled ? (
+        {data.config.certificationEnabled && (
           <div className="space-y-3">
             {data.certifications.map((cert, index) => (
               <div
@@ -1981,10 +2013,6 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               <span>{t.certification.addBtn}</span>
             </button>
           </div>
-        ) : (
-          <p className="text-xs text-[var(--text-secondary)] italic">
-            {t.certification.disabledMsg}
-          </p>
         )}
       </section>
 
@@ -1996,7 +2024,13 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           "section-skills"
         )}`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[var(--border-hairline)]">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 ${
+            data.config.skillsEnabled
+              ? "pb-4 mb-4 border-b border-[var(--border-hairline)]"
+              : ""
+          }`}
+        >
           <label
             htmlFor="toggle-skills"
             className="inline-flex items-center gap-3 min-h-[44px]"
@@ -2027,7 +2061,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
           </span>
         </div>
 
-        {data.config.skillsEnabled ? (
+        {data.config.skillsEnabled && (
           <div className="space-y-3">
             {data.skills.map((skill, index) => (
               <div
@@ -2130,10 +2164,6 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               <span>{t.skills.addBtn}</span>
             </button>
           </div>
-        ) : (
-          <p className="text-xs text-[var(--text-secondary)] italic">
-            {t.skills.disabledMsg}
-          </p>
         )}
       </section>
     </div>
