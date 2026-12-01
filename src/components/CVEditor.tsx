@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   CVData,
   OptionalSectionsConfig,
   ValidationErrors,
 } from "@/types/cv";
 import { Language, TRANSLATIONS, Translations } from "@/lib/i18n";
+import { toggleBoldMarkup } from "@/lib/textFormat";
 
 interface CVEditorProps {
   data: CVData;
@@ -215,6 +216,111 @@ const PeriodRangeFields: React.FC<PeriodRangeFieldsProps> = ({
   );
 };
 
+function applyBoldToElement(
+  el: HTMLInputElement | HTMLTextAreaElement | null,
+  currentValue: string,
+  onUpdate: (nextValue: string) => void
+) {
+  const start = el?.selectionStart ?? currentValue.length;
+  const end = el?.selectionEnd ?? currentValue.length;
+  const { nextValue, nextStart, nextEnd } = toggleBoldMarkup(
+    currentValue,
+    start,
+    end
+  );
+  onUpdate(nextValue);
+  if (el) {
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(nextStart, nextEnd);
+    });
+  }
+}
+
+interface BulletInputRowProps {
+  id: string;
+  value: string;
+  ariaLabel: string;
+  placeholder: string;
+  inputClass: string;
+  deleteButtonClass: string;
+  canDelete: boolean;
+  deleteAriaLabel: string;
+  deleteTitle: string;
+  boldTitle: string;
+  boldAriaLabel: string;
+  onChangeValue: (val: string) => void;
+  onDelete: () => void;
+}
+
+const BulletInputRow: React.FC<BulletInputRowProps> = ({
+  id,
+  value,
+  ariaLabel,
+  placeholder,
+  inputClass,
+  deleteButtonClass,
+  canDelete,
+  deleteAriaLabel,
+  deleteTitle,
+  boldTitle,
+  boldAriaLabel,
+  onChangeValue,
+  onDelete,
+}) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <div className="flex items-start gap-2">
+      <label htmlFor={id} className="sr-only">
+        {ariaLabel}
+      </label>
+      <span
+        className="mt-2.5 text-sm font-bold text-[var(--text-secondary)] select-none"
+        aria-hidden="true"
+      >
+        •
+      </span>
+      <input
+        ref={inputRef}
+        id={id}
+        type="text"
+        value={value}
+        onChange={(e) => onChangeValue(e.target.value)}
+        onKeyDown={(e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+            e.preventDefault();
+            applyBoldToElement(inputRef.current, value, onChangeValue);
+          }
+        }}
+        placeholder={placeholder}
+        className={inputClass}
+      />
+      <button
+        type="button"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => applyBoldToElement(inputRef.current, value, onChangeValue)}
+        aria-label={boldAriaLabel}
+        title={boldTitle}
+        className="inline-flex items-center justify-center w-10 h-10 rounded-full text-xs font-extrabold text-[var(--text-primary)] bg-[var(--bg-input)] hover:bg-[var(--bg-subtle)] active:opacity-80 border border-[var(--border-control)] transition-colors shrink-0"
+      >
+        B
+      </button>
+      {canDelete && (
+        <button
+          type="button"
+          onClick={onDelete}
+          aria-label={deleteAriaLabel}
+          className={deleteButtonClass}
+          title={deleteTitle}
+        >
+          <TrashIcon />
+        </button>
+      )}
+    </div>
+  );
+};
+
 export const CVEditor: React.FC<CVEditorProps> = ({
   data,
   lang,
@@ -224,6 +330,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
   fullNameInputRef,
 }) => {
   const [activeSection, setActiveSection] = useState<string>("section-headline");
+  const summaryRef = useRef<HTMLTextAreaElement>(null);
   const t = TRANSLATIONS[lang].editor;
 
   const updateHeadline = (field: keyof CVData["headline"], value: string) => {
@@ -530,7 +637,7 @@ export const CVEditor: React.FC<CVEditorProps> = ({
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <label
               htmlFor="input-summary"
               className="block text-xs font-semibold text-[var(--text-primary)]"
@@ -538,17 +645,42 @@ export const CVEditor: React.FC<CVEditorProps> = ({
               {t.summary.label}{" "}
               <span className="text-[var(--status-red)]">*</span>
             </label>
-            <span className="text-xs text-[var(--text-secondary)]">
-              {t.summary.wordCount(summaryWordCount)}
-            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() =>
+                  applyBoldToElement(summaryRef.current, data.summary, (next) =>
+                    onChange((prev) => ({ ...prev, summary: next }))
+                  )
+                }
+                aria-label={t.formatting.boldAria}
+                title={t.formatting.boldTitle}
+                className="inline-flex items-center justify-center h-7 px-2.5 rounded-full text-xs font-extrabold text-[var(--text-primary)] bg-[var(--bg-input)] hover:bg-[var(--bg-subtle)] active:opacity-80 border border-[var(--border-control)] transition-colors"
+              >
+                B
+              </button>
+              <span className="text-xs text-[var(--text-secondary)]">
+                {t.summary.wordCount(summaryWordCount)}
+              </span>
+            </div>
           </div>
           <textarea
+            ref={summaryRef}
             id="input-summary"
             rows={4}
             value={data.summary}
             onChange={(e) =>
               onChange((prev) => ({ ...prev, summary: e.target.value }))
             }
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+                e.preventDefault();
+                applyBoldToElement(summaryRef.current, data.summary, (next) =>
+                  onChange((prev) => ({ ...prev, summary: next }))
+                );
+              }
+            }}
             placeholder={t.summary.placeholder}
             aria-required="true"
             aria-invalid={Boolean(showValidationErrors && errors.summary)}
@@ -561,6 +693,9 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                 : ""
             }`}
           />
+          <p className="mt-1.5 text-[11px] text-[var(--text-secondary)]">
+            {t.formatting.boldHint}
+          </p>
           {showValidationErrors && errors.summary && (
             <p
               id="err-summary"
@@ -1022,68 +1157,50 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     {t.work.bulletsLabel}
                   </span>
                   {work.bullets.map((bullet, bIndex) => (
-                    <div key={bIndex} className="flex items-start gap-2">
-                      <label
-                        htmlFor={`work-bullet-${work.id}-${bIndex}`}
-                        className="sr-only"
-                      >
-                        {t.work.bulletAria(bIndex + 1, index + 1)}
-                      </label>
-                      <span
-                        className="mt-2.5 text-sm font-bold text-[var(--text-secondary)] select-none"
-                        aria-hidden="true"
-                      >
-                        •
-                      </span>
-                      <input
-                        id={`work-bullet-${work.id}-${bIndex}`}
-                        type="text"
-                        value={bullet}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          onChange((prev) => ({
-                            ...prev,
-                            workExperience: prev.workExperience.map((item) =>
-                              item.id === work.id
-                                ? {
-                                    ...item,
-                                    bullets: item.bullets.map((b, i) =>
-                                      i === bIndex ? val : b
-                                    ),
-                                  }
-                                : item
-                            ),
-                          }));
-                        }}
-                        placeholder={t.work.bulletPlaceholder(bIndex + 1)}
-                        className={inputBaseClass}
-                      />
-                      {work.bullets.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onChange((prev) => ({
-                              ...prev,
-                              workExperience: prev.workExperience.map((item) =>
-                                item.id === work.id
-                                  ? {
-                                      ...item,
-                                      bullets: item.bullets.filter(
-                                        (_, i) => i !== bIndex
-                                      ),
-                                    }
-                                  : item
-                              ),
-                            }))
-                          }
-                          aria-label={t.work.deleteBulletAria(bIndex + 1)}
-                          className={deleteButtonClass}
-                          title={t.work.deleteBulletTitle}
-                        >
-                          <TrashIcon />
-                        </button>
-                      )}
-                    </div>
+                    <BulletInputRow
+                      key={bIndex}
+                      id={`work-bullet-${work.id}-${bIndex}`}
+                      value={bullet}
+                      ariaLabel={t.work.bulletAria(bIndex + 1, index + 1)}
+                      placeholder={t.work.bulletPlaceholder(bIndex + 1)}
+                      inputClass={inputBaseClass}
+                      deleteButtonClass={deleteButtonClass}
+                      canDelete={work.bullets.length > 1}
+                      deleteAriaLabel={t.work.deleteBulletAria(bIndex + 1)}
+                      deleteTitle={t.work.deleteBulletTitle}
+                      boldTitle={t.formatting.boldTitle}
+                      boldAriaLabel={t.formatting.boldAria}
+                      onChangeValue={(val) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          workExperience: prev.workExperience.map((item) =>
+                            item.id === work.id
+                              ? {
+                                  ...item,
+                                  bullets: item.bullets.map((b, i) =>
+                                    i === bIndex ? val : b
+                                  ),
+                                }
+                              : item
+                          ),
+                        }))
+                      }
+                      onDelete={() =>
+                        onChange((prev) => ({
+                          ...prev,
+                          workExperience: prev.workExperience.map((item) =>
+                            item.id === work.id
+                              ? {
+                                  ...item,
+                                  bullets: item.bullets.filter(
+                                    (_, i) => i !== bIndex
+                                  ),
+                                }
+                              : item
+                          ),
+                        }))
+                      }
+                    />
                   ))}
                   <div className="pt-1">
                     <button
@@ -1275,68 +1392,50 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     {t.projects.bulletsLabel}
                   </span>
                   {proj.bullets.map((bullet, bIndex) => (
-                    <div key={bIndex} className="flex items-start gap-2">
-                      <label
-                        htmlFor={`proj-bullet-${proj.id}-${bIndex}`}
-                        className="sr-only"
-                      >
-                        {t.projects.bulletAria(bIndex + 1, index + 1)}
-                      </label>
-                      <span
-                        className="mt-2.5 text-sm font-bold text-[var(--text-secondary)] select-none"
-                        aria-hidden="true"
-                      >
-                        •
-                      </span>
-                      <input
-                        id={`proj-bullet-${proj.id}-${bIndex}`}
-                        type="text"
-                        value={bullet}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          onChange((prev) => ({
-                            ...prev,
-                            projects: prev.projects.map((item) =>
-                              item.id === proj.id
-                                ? {
-                                    ...item,
-                                    bullets: item.bullets.map((b, i) =>
-                                      i === bIndex ? val : b
-                                    ),
-                                  }
-                                : item
-                            ),
-                          }));
-                        }}
-                        placeholder={t.projects.bulletPlaceholder(bIndex + 1)}
-                        className={inputBaseClass}
-                      />
-                      {proj.bullets.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onChange((prev) => ({
-                              ...prev,
-                              projects: prev.projects.map((item) =>
-                                item.id === proj.id
-                                  ? {
-                                      ...item,
-                                      bullets: item.bullets.filter(
-                                        (_, i) => i !== bIndex
-                                      ),
-                                    }
-                                  : item
-                              ),
-                            }))
-                          }
-                          aria-label={t.projects.deleteBulletAria(bIndex + 1)}
-                          className={deleteButtonClass}
-                          title={t.projects.deleteBulletTitle}
-                        >
-                          <TrashIcon />
-                        </button>
-                      )}
-                    </div>
+                    <BulletInputRow
+                      key={bIndex}
+                      id={`proj-bullet-${proj.id}-${bIndex}`}
+                      value={bullet}
+                      ariaLabel={t.projects.bulletAria(bIndex + 1, index + 1)}
+                      placeholder={t.projects.bulletPlaceholder(bIndex + 1)}
+                      inputClass={inputBaseClass}
+                      deleteButtonClass={deleteButtonClass}
+                      canDelete={proj.bullets.length > 1}
+                      deleteAriaLabel={t.projects.deleteBulletAria(bIndex + 1)}
+                      deleteTitle={t.projects.deleteBulletTitle}
+                      boldTitle={t.formatting.boldTitle}
+                      boldAriaLabel={t.formatting.boldAria}
+                      onChangeValue={(val) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          projects: prev.projects.map((item) =>
+                            item.id === proj.id
+                              ? {
+                                  ...item,
+                                  bullets: item.bullets.map((b, i) =>
+                                    i === bIndex ? val : b
+                                  ),
+                                }
+                              : item
+                          ),
+                        }))
+                      }
+                      onDelete={() =>
+                        onChange((prev) => ({
+                          ...prev,
+                          projects: prev.projects.map((item) =>
+                            item.id === proj.id
+                              ? {
+                                  ...item,
+                                  bullets: item.bullets.filter(
+                                    (_, i) => i !== bIndex
+                                  ),
+                                }
+                              : item
+                          ),
+                        }))
+                      }
+                    />
                   ))}
                   <div className="pt-1">
                     <button
@@ -1566,74 +1665,57 @@ export const CVEditor: React.FC<CVEditorProps> = ({
                     {t.organization.bulletsLabel}
                   </span>
                   {org.bullets.map((bullet, bIndex) => (
-                    <div key={bIndex} className="flex items-start gap-2">
-                      <label
-                        htmlFor={`org-bullet-${org.id}-${bIndex}`}
-                        className="sr-only"
-                      >
-                        {t.organization.bulletAria(bIndex + 1, index + 1)}
-                      </label>
-                      <span
-                        className="mt-2.5 text-sm font-bold text-[var(--text-secondary)] select-none"
-                        aria-hidden="true"
-                      >
-                        •
-                      </span>
-                      <input
-                        id={`org-bullet-${org.id}-${bIndex}`}
-                        type="text"
-                        value={bullet}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          onChange((prev) => ({
-                            ...prev,
-                            organizationExperience:
-                              prev.organizationExperience.map((item) =>
-                                item.id === org.id
-                                  ? {
-                                      ...item,
-                                      bullets: item.bullets.map((b, i) =>
-                                        i === bIndex ? val : b
-                                      ),
-                                    }
-                                  : item
-                              ),
-                          }));
-                        }}
-                        placeholder={t.organization.bulletPlaceholder(
-                          bIndex + 1
-                        )}
-                        className={inputBaseClass}
-                      />
-                      {org.bullets.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onChange((prev) => ({
-                              ...prev,
-                              organizationExperience:
-                                prev.organizationExperience.map((item) =>
-                                  item.id === org.id
-                                    ? {
-                                        ...item,
-                                        bullets: item.bullets.filter(
-                                          (_, i) => i !== bIndex
-                                        ),
-                                      }
-                                    : item
-                                ),
-                            }))
-                          }
-                          aria-label={t.organization.deleteBulletAria(
-                            bIndex + 1
-                          )}
-                          className={deleteButtonClass}
-                          title={t.organization.deleteBulletTitle}
-                        >
-                          <TrashIcon />
-                        </button>
+                    <BulletInputRow
+                      key={bIndex}
+                      id={`org-bullet-${org.id}-${bIndex}`}
+                      value={bullet}
+                      ariaLabel={t.organization.bulletAria(
+                        bIndex + 1,
+                        index + 1
                       )}
-                    </div>
+                      placeholder={t.organization.bulletPlaceholder(bIndex + 1)}
+                      inputClass={inputBaseClass}
+                      deleteButtonClass={deleteButtonClass}
+                      canDelete={org.bullets.length > 1}
+                      deleteAriaLabel={t.organization.deleteBulletAria(
+                        bIndex + 1
+                      )}
+                      deleteTitle={t.organization.deleteBulletTitle}
+                      boldTitle={t.formatting.boldTitle}
+                      boldAriaLabel={t.formatting.boldAria}
+                      onChangeValue={(val) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          organizationExperience:
+                            prev.organizationExperience.map((item) =>
+                              item.id === org.id
+                                ? {
+                                    ...item,
+                                    bullets: item.bullets.map((b, i) =>
+                                      i === bIndex ? val : b
+                                    ),
+                                  }
+                                : item
+                            ),
+                        }))
+                      }
+                      onDelete={() =>
+                        onChange((prev) => ({
+                          ...prev,
+                          organizationExperience:
+                            prev.organizationExperience.map((item) =>
+                              item.id === org.id
+                                ? {
+                                    ...item,
+                                    bullets: item.bullets.filter(
+                                      (_, i) => i !== bIndex
+                                    ),
+                                  }
+                                : item
+                            ),
+                        }))
+                      }
+                    />
                   ))}
                   <div className="pt-1">
                     <button

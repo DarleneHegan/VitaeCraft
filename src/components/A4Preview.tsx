@@ -9,6 +9,19 @@ import {
   getContactParts,
   isCVCompletelyEmpty,
 } from "@/data/defaultCv";
+import { parseBoldSegments } from "@/lib/textFormat";
+
+function renderFormattedText(text: string): React.ReactNode {
+  return parseBoldSegments(text).map((segment, index) =>
+    segment.bold ? (
+      <strong key={index} className="font-bold">
+        {segment.text}
+      </strong>
+    ) : (
+      <React.Fragment key={index}>{segment.text}</React.Fragment>
+    )
+  );
+}
 
 interface A4PreviewProps {
   data: CVData;
@@ -119,7 +132,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
               {tCv.summary}
             </h3>
             <p className="text-justify whitespace-pre-line break-words text-black">
-              {data.summary.trim()}
+              {renderFormattedText(data.summary.trim())}
             </p>
           </section>
         ),
@@ -210,7 +223,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
               <ul className="list-disc pl-5 space-y-0.5 text-black">
                 {nonEmptyBullets.map((bullet, bIdx) => (
                   <li key={bIdx} className="break-words">
-                    {bullet.trim()}
+                    {renderFormattedText(bullet.trim())}
                   </li>
                 ))}
               </ul>
@@ -254,7 +267,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
                 <ul className="list-disc pl-5 space-y-0.5 mt-0.5 text-black">
                   {nonEmptyBullets.map((bullet, bIdx) => (
                     <li key={bIdx} className="break-words">
-                      {bullet.trim()}
+                      {renderFormattedText(bullet.trim())}
                     </li>
                   ))}
                 </ul>
@@ -304,7 +317,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
                 <ul className="list-disc pl-5 space-y-0.5 text-black">
                   {nonEmptyBullets.map((bullet, bIdx) => (
                     <li key={bIdx} className="break-words">
-                      {bullet.trim()}
+                      {renderFormattedText(bullet.trim())}
                     </li>
                   ))}
                 </ul>
@@ -503,7 +516,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
   return (
     <div className="flex flex-col items-center w-full h-full min-h-0">
       {/* Preview Toolbar - Calescence Capsule Bar */}
-      <div className="shrink-0 w-full max-w-[794px] flex flex-wrap items-center justify-between gap-2 mb-2.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[0_4px_14px_rgba(17,19,23,0.04)]">
+      <div className="shrink-0 w-full flex flex-wrap items-center justify-between gap-2 mb-2.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] shadow-[0_4px_14px_rgba(17,19,23,0.04)]">
         <div className="flex items-center gap-2">
           <span
             className="w-7 h-7 rounded-full bg-[#12151C] text-[var(--accent-lime)] inline-flex items-center justify-center shrink-0"

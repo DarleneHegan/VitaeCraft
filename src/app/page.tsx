@@ -307,7 +307,7 @@ export default function HomePage() {
       {/* Top Navbar */}
       {/* Top Floating Capsule Navbar (Calescence Style) */}
       <header className="sticky top-0 lg:static shrink-0 z-30 pt-3 sm:pt-4 px-3 sm:px-6 bg-[var(--bg-app)]/85 backdrop-blur-md">
-        <div className="max-w-[1600px] mx-auto bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[28px] sm:rounded-full px-4 sm:px-6 py-2.5 shadow-[0_8px_24px_rgba(17,19,23,0.05)] flex flex-wrap items-center justify-between gap-3">
+        <div className="w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[28px] sm:rounded-full px-4 sm:px-6 py-2.5 shadow-[0_8px_24px_rgba(17,19,23,0.05)] flex flex-wrap items-center justify-between gap-3">
           {/* Brand Title & Calescence Chartreuse Squircle Mark */}
           <div className="flex items-center gap-3">
             <div
@@ -635,7 +635,7 @@ export default function HomePage() {
                   ? "alert"
                   : "status"
               }
-              className={`max-w-[1600px] mx-auto mt-2.5 rounded-full border px-5 py-2.5 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 shadow-sm ${exportStatus.type === "error" ||
+              className={`w-full mt-2.5 rounded-full border px-5 py-2.5 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 shadow-sm ${exportStatus.type === "error" ||
                   (showValidationErrors && !validation.isValid)
                   ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
                   : exportStatus.type === "success"
@@ -681,7 +681,7 @@ export default function HomePage() {
       </header>
 
       {/* Main Split-Screen Workspace */}
-      <main className="flex-1 min-h-0 lg:overflow-hidden max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 lg:py-5 pb-28 lg:pb-5">
+      <main className="flex-1 min-h-0 lg:overflow-hidden w-full px-4 sm:px-6 py-4 lg:py-5 pb-28 lg:pb-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start lg:items-stretch lg:h-full">
           {/* Left Panel: Editor Form (50% on Desktop, independently scrollable) */}
           <div
@@ -785,7 +785,7 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="shrink-0 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3 px-4 sm:px-6 text-xs font-medium text-[var(--text-secondary)]">
-        <div className="max-w-[1600px] mx-auto flex items-center justify-center">
+        <div className="w-full flex items-center justify-center">
           <p className="inline-flex items-center gap-1.5">
             <span>Author:</span>
             <span className="font-semibold text-[var(--text-primary)]">

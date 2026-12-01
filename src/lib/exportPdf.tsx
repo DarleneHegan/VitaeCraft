@@ -16,6 +16,19 @@ import {
   getContactParts,
   getFormattedFileName,
 } from "@/data/defaultCv";
+import { parseBoldSegments } from "@/lib/textFormat";
+
+function renderPdfFormattedText(text: string): React.ReactNode {
+  return parseBoldSegments(text).map((segment, index) =>
+    segment.bold ? (
+      <Text key={index} style={{ fontFamily: "Helvetica-Bold" }}>
+        {segment.text}
+      </Text>
+    ) : (
+      <React.Fragment key={index}>{segment.text}</React.Fragment>
+    )
+  );
+}
 
 const styles = StyleSheet.create({
   page: {
@@ -177,7 +190,9 @@ const CVPdfDocument: React.FC<{ data: CVData; lang: Language }> = ({
         {Boolean(data.summary.trim()) && (
           <View style={styles.section}>
             <Text style={styles.sectionHeading}>{t.summary}</Text>
-            <Text style={styles.paragraph}>{data.summary.trim()}</Text>
+            <Text style={styles.paragraph}>
+              {renderPdfFormattedText(data.summary.trim())}
+            </Text>
           </View>
         )}
 
@@ -248,7 +263,9 @@ const CVPdfDocument: React.FC<{ data: CVData; lang: Language }> = ({
                     .map((bullet, idx) => (
                       <View key={idx} style={styles.bulletRow}>
                         <Text style={styles.bulletDot}>•</Text>
-                        <Text style={styles.bulletText}>{bullet.trim()}</Text>
+                        <Text style={styles.bulletText}>
+                          {renderPdfFormattedText(bullet.trim())}
+                        </Text>
                       </View>
                     ))}
                 </View>
@@ -281,7 +298,9 @@ const CVPdfDocument: React.FC<{ data: CVData; lang: Language }> = ({
                     .map((bullet, idx) => (
                       <View key={idx} style={styles.bulletRow}>
                         <Text style={styles.bulletDot}>•</Text>
-                        <Text style={styles.bulletText}>{bullet.trim()}</Text>
+                        <Text style={styles.bulletText}>
+                          {renderPdfFormattedText(bullet.trim())}
+                        </Text>
                       </View>
                     ))}
                 </View>
@@ -321,7 +340,9 @@ const CVPdfDocument: React.FC<{ data: CVData; lang: Language }> = ({
                       .map((bullet, idx) => (
                         <View key={idx} style={styles.bulletRow}>
                           <Text style={styles.bulletDot}>•</Text>
-                          <Text style={styles.bulletText}>{bullet.trim()}</Text>
+                          <Text style={styles.bulletText}>
+                          {renderPdfFormattedText(bullet.trim())}
+                        </Text>
                         </View>
                       ))}
                   </View>

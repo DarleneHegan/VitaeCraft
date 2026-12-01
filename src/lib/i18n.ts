@@ -153,6 +153,11 @@ export interface Translations {
       wordCount: (count: number) => string;
       placeholder: string;
     };
+    formatting: {
+      boldTitle: string;
+      boldAria: string;
+      boldHint: string;
+    };
     education: {
       title: string;
       desc: string;
@@ -442,6 +447,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         wordCount: (count) => `${count} kata (disarankan 30-70 kata)`,
         placeholder:
           "Tuliskan latar belakang pendidikan atau bidang keahlian utama, fokus peran yang dilamar, serta perangkat atau metode yang Anda kuasai...",
+      },
+      formatting: {
+        boldTitle: "Tebalkan teks (Ctrl+B) atau pakai **teks**",
+        boldAria: "Tebalkan teks terpilih",
+        boldHint: "Tips: Blok teks lalu tekan Ctrl+B atau pakai **teks**",
       },
       education: {
         title: "Pendidikan",
@@ -746,6 +756,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         wordCount: (count) => `${count} words (recommended 30-70 words)`,
         placeholder:
           "Describe your educational background or core expertise, target role focus, and key tools or methodologies you master...",
+      },
+      formatting: {
+        boldTitle: "Bold text (Ctrl+B) or use **text**",
+        boldAria: "Bold selected text",
+        boldHint: "Tip: Select text and press Ctrl+B or wrap with **text**",
       },
       education: {
         title: "Education",

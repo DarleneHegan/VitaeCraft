@@ -16,6 +16,20 @@ import {
   getContactParts,
   getFormattedFileName,
 } from "@/data/defaultCv";
+import { parseBoldSegments } from "@/lib/textFormat";
+
+function createFormattedTextRuns(text: string, size = 20): TextRun[] {
+  return parseBoldSegments(text).map(
+    (segment) =>
+      new TextRun({
+        text: segment.text,
+        bold: segment.bold,
+        font: FONT_FAMILY,
+        size,
+        color: "000000",
+      })
+  );
+}
 
 const RIGHT_TAB_POS = 10226;
 const FONT_FAMILY = "Calibri";
@@ -87,14 +101,7 @@ function createBulletParagraph(text: string): Paragraph {
   return new Paragraph({
     bullet: { level: 0 },
     spacing: { before: 20, after: 20 },
-    children: [
-      new TextRun({
-        text: text.trim(),
-        font: FONT_FAMILY,
-        size: 20,
-        color: "000000",
-      }),
-    ],
+    children: createFormattedTextRuns(text.trim()),
   });
 }
 
@@ -146,14 +153,7 @@ export async function generateAndDownloadDocx(
     paragraphs.push(
       new Paragraph({
         spacing: { before: 40, after: 80 },
-        children: [
-          new TextRun({
-            text: data.summary.trim(),
-            font: FONT_FAMILY,
-            size: 20,
-            color: "000000",
-          }),
-        ],
+        children: createFormattedTextRuns(data.summary.trim()),
       })
     );
   }
