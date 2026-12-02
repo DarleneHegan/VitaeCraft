@@ -1,0 +1,154 @@
+/* ============================================================================
+   style.css — Variabel Tema (Light & Dark), Aksesibilitas, dan Aturan Print
+   ============================================================================
+   Di sini kita menggunakan CSS Custom Properties (--nama-variabel) supaya
+   perpindahan Light Mode <-> Dark Mode cukup dengan menambah/menghapus
+   class "dark" pada elemen <html>, tanpa harus mengubah satu per satu warna
+   elemen lewat JavaScript.
+============================================================================ */
+
+/* 1. Palet Warna Mode Terang (Default) */
+:root {
+  --bg-app: #DCE7F7;
+  --bg-surface: #EEF4FF;
+  --bg-subtle: #E0ECFF;
+  --bg-input: #F8FBFF;
+  --border-hairline: #C7D7F0;
+  --border-control: #9BB5DC;
+  --text-primary: #111317;
+  --text-secondary: #3B4A63;
+  --accent-blue: #2574F5;
+  --accent-blue-hover: #185ED6;
+  --accent-blue-soft: #D0E3FF;
+  --accent-blue-text: #0F47A8;
+  --accent-lime: #C8F82A;
+  --accent-lime-hover: #B7E818;
+  --accent-lime-soft: #E7F9A8;
+  --accent-ink: #12151C;
+  --status-green: #065F46;
+  --status-green-soft: #C8F82A;
+  --status-red: #B91C1C;
+  --status-red-soft: #FFE4E6;
+  --status-amber: #92400E;
+  --status-amber-soft: #FEF08A;
+}
+
+/* 2. Palet Warna Mode Gelap (aktif saat <html class="dark">) */
+.dark {
+  --bg-app: #0E131D;
+  --bg-surface: #171F2E;
+  --bg-subtle: #202B3F;
+  --bg-input: #121824;
+  --border-hairline: #2B3952;
+  --border-control: #435678;
+  --text-primary: #F3F7FF;
+  --text-secondary: #9EB0CC;
+  --accent-blue: #3B82F6;
+  --accent-blue-hover: #60A5FA;
+  --accent-blue-soft: #1E3A6E;
+  --accent-blue-text: #93C5FD;
+  --accent-lime: #C8F82A;
+  --accent-lime-hover: #D6FF4D;
+  --accent-lime-soft: #2A3810;
+  --accent-ink: #C8F82A;
+  --status-green: #111317;
+  --status-green-soft: #C8F82A;
+  --status-red: #FCA5A5;
+  --status-red-soft: #450A0A;
+  --status-amber: #FDE047;
+  --status-amber-soft: #422006;
+}
+
+/* 3. Pengaturan Dasar Halaman */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: hidden;
+}
+
+/* Pada layar desktop (>= 1024px), kunci tinggi halaman 100% agar
+   panel Editor kiri bisa scroll sendiri tanpa menggeser Preview kanan. */
+@media (min-width: 1024px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
+/* 4. Aksesibilitas Kursor & Indikator Fokus Keyboard */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]),
+[role="switch"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Outline fokus kontras tinggi saat pengguna navigasi memakai tombol Tab */
+*:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* Hormati preferensi sistem pengguna yang menonaktifkan animasi */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 5. Aturan Cetak (@media print) — Fallback jika memakai Ctrl+P / window.print() */
+@media print {
+  @page {
+    size: A4;
+    margin: 12.7mm 14mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  /* Sembunyikan seluruh antarmuka editor saat mencetak */
+  .no-print,
+  body > div:first-child {
+    display: none !important;
+  }
+
+  /* Tampilkan hanya wadah cetak CV A4 */
+  #print-sheet {
+    display: block !important;
+    font-family: Arial, Helvetica, Calibri, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.42;
+    color: #000000;
+    background: #ffffff;
+  }
+}

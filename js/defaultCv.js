@@ -1,18 +1,25 @@
-import { CVData, ValidationErrors, WorkExperienceItem } from "@/types/cv";
-import { Language, TRANSLATIONS } from "@/lib/i18n";
+/**
+ * ============================================================================
+ * js/defaultCv.js — Struktur Data Awal, Contoh CV, Validasi & Helper
+ * ============================================================================
+ * File ini menyimpan:
+ * 1. `createEmptyCVData()` -> cetakan objek CV kosong.
+ * 2. `SAMPLE_CV_DATA` & `SAMPLE_CV_DATA_EN` -> data contoh untuk tombol "Muat Contoh CV".
+ * 3. `validateCVData()` -> mengecek kolom wajib sebelum user mengunduh PDF/DOCX.
+ * 4. Helper kecil: format tanggal (`formatPeriodRange`), cek kosong, nama file.
+ */
+
+import { TRANSLATIONS } from "./i18n.js";
 
 /**
- * Format YYYY-MM month strings and an isCurrent flag into an ATS-friendly date range.
+ * Mengubah string input `<input type="month">` (format "YYYY-MM") menjadi
+ * rentang tanggal ramah ATS, misalnya "Agu 2023 - Saat Ini".
  */
-export function formatPeriodRange(
-  startDate: string,
-  endDate: string,
-  isCurrent: boolean,
-  lang: Language = "id"
-): string {
+export function formatPeriodRange(startDate, endDate, isCurrent, lang = "id") {
   const { monthsShort, present } = TRANSLATIONS[lang].cvTemplate;
-  const formatSingle = (val: string): string => {
-    const trimmed = val.trim();
+
+  const formatSingle = (val) => {
+    const trimmed = (val || "").trim();
     if (!trimmed) return "";
     const match = /^(\d{4})-(\d{2})$/.exec(trimmed);
     if (!match) return trimmed;
@@ -31,16 +38,15 @@ export function formatPeriodRange(
     }
     return `${startFormatted} - ${endFormatted}`;
   }
-  if (startFormatted) {
-    return startFormatted;
-  }
-  if (endFormatted) {
-    return endFormatted;
-  }
+  if (startFormatted) return startFormatted;
+  if (endFormatted) return endFormatted;
   return "";
 }
 
-export function createEmptyCVData(): CVData {
+/**
+ * Membuat objek CV kosong baru (fresh object agar tidak saling menimpa referensi).
+ */
+export function createEmptyCVData() {
   return {
     headline: {
       fullName: "",
@@ -126,7 +132,7 @@ export function createEmptyCVData(): CVData {
   };
 }
 
-export const SAMPLE_CV_DATA: CVData = {
+export const SAMPLE_CV_DATA = {
   headline: {
     fullName: "your name",
     phone: "+62 812-3456-7890",
@@ -234,13 +240,13 @@ export const SAMPLE_CV_DATA: CVData = {
   },
 };
 
-export const SAMPLE_CV_DATA_EN: CVData = {
+export const SAMPLE_CV_DATA_EN = {
   headline: {
-    fullName: "RAKA PRATAMA",
-    phone: "+62 812-3456-7890",
-    email: "raka.pratama@email.com",
-    linkedin: "linkedin.com/in/rakapratama",
-    portfolio: "github.com/rakapratama",
+    fullName: "YOUR NAME",
+    phone: "+62 XXX-XXX-XXX",
+    email: "your.name@gmail.com",
+    linkedin: "linkedin.com/in/yourname",
+    portfolio: "github.com/yourname"
   },
   summary:
     "Final-year Computer Science student at Nusantara University focused on data analytics, software engineering, and business operations automation. Experienced in processing large-scale transaction datasets using SQL, Python, and Power BI to deliver actionable business reports.",
@@ -342,21 +348,26 @@ export const SAMPLE_CV_DATA_EN: CVData = {
   },
 };
 
-export function getSampleCVData(lang: Language): CVData {
-  return lang === "en" ? SAMPLE_CV_DATA_EN : SAMPLE_CV_DATA;
+/**
+ * Mengembalikan salinan mendalam (deep clone) dari contoh CV agar saat user
+ * mengedit form, konstanta SAMPLE_CV_DATA asli tidak ikut berubah.
+ */
+export function getSampleCVData(lang) {
+  const source = lang === "en" ? SAMPLE_CV_DATA_EN : SAMPLE_CV_DATA;
+  return JSON.parse(JSON.stringify(source));
 }
 
-export function validateCVData(
-  data: CVData,
-  lang: Language = "id"
-): {
-  isValid: boolean;
-  errors: ValidationErrors;
-  missingMessages: string[];
-} {
+/**
+ * Validasi 4 bagian wajib CV sebelum download:
+ * 1. Headline (Nama, No. HP, Email)
+ * 2. Summary
+ * 3. Minimal 1 Pendidikan
+ * 4. Minimal 1 Pengalaman Kerja (Perusahaan & Jabatan)
+ */
+export function validateCVData(data, lang = "id") {
   const v = TRANSLATIONS[lang].validation;
-  const errors: ValidationErrors = {};
-  const missingMessages: string[] = [];
+  const errors = {};
+  const missingMessages = [];
 
   if (!data.headline.fullName.trim()) {
     errors.fullName = v.fullNameRequired;
@@ -378,7 +389,7 @@ export function validateCVData(
     missingMessages.push(v.summaryMissing);
   }
 
-  const educationItems: Record<string, { institutionAndMajor?: string }> = {};
+  const educationItems = {};
   let validEduCount = 0;
 
   data.education.forEach((item) => {
@@ -398,7 +409,7 @@ export function validateCVData(
     missingMessages.push(v.eduMissing);
   }
 
-  const workItems: Record<string, { company?: string; role?: string }> = {};
+  const workItems = {};
   let validWorkCount = 0;
 
   data.workExperience.forEach((item) => {
@@ -427,7 +438,11 @@ export function validateCVData(
   };
 }
 
-export function isCVCompletelyEmpty(data: CVData): boolean {
+/**
+ * Mengecek apakah seluruh kolom CV masih kosong (untuk menampilkan tampilan
+ * "Kanvas Pratinjau CV Masih Kosong" di panel kanan).
+ */
+export function isCVCompletelyEmpty(data) {
   const {
     headline,
     summary,
@@ -439,6 +454,7 @@ export function isCVCompletelyEmpty(data: CVData): boolean {
     certifications,
     skills,
   } = data;
+
   const hasHeadline =
     Boolean(headline.fullName.trim()) ||
     Boolean(headline.phone.trim()) ||
@@ -511,14 +527,16 @@ export function isCVCompletelyEmpty(data: CVData): boolean {
   return true;
 }
 
-export function getContactParts(data: CVData): string[] {
+/** Mengambil daftar kontak yang terisi saja untuk digabung dengan " | ". */
+export function getContactParts(data) {
   const { phone, email, linkedin, portfolio } = data.headline;
   return [phone, email, linkedin, portfolio]
     .map((item) => item.trim())
     .filter(Boolean);
 }
 
-export function getCombinedWorkExperiences(data: CVData): WorkExperienceItem[] {
+/** Mengambil daftar pengalaman kerja yang tidak kosong. */
+export function getCombinedWorkExperiences(data) {
   return data.workExperience.filter(
     (w) =>
       Boolean(w.company.trim()) ||
@@ -529,11 +547,8 @@ export function getCombinedWorkExperiences(data: CVData): WorkExperienceItem[] {
   );
 }
 
-export function getFormattedFileName(
-  fullName: string,
-  ext: "pdf" | "docx",
-  lang: Language = "id"
-): string {
+/** Membentuk nama file unduhan aman, contoh: "CV - RAKA PRATAMA.pdf". */
+export function getFormattedFileName(fullName, ext, lang = "id") {
   const sanitized = fullName
     .trim()
     .replace(/[<>:"/\\|?*]+/g, "")

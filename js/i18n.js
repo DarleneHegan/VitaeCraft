@@ -1,277 +1,17 @@
-export type Language = "id" | "en";
+/**
+ * ============================================================================
+ * js/i18n.js — Kamus Bahasa Aplikasi (Indonesia & English)
+ * ============================================================================
+ * i18n adalah singkatan dari "internationalization".
+ * Seluruh teks antarmuka (label, tombol, pesan validasi, judul section CV)
+ * disimpan terpusat di object `TRANSLATIONS` agar mudah diganti secara dinamis
+ * saat pengguna mengklik tombol ID / EN.
+ */
 
-export interface Translations {
-  langCode: Language;
-  header: {
-    subtitle: string;
-    autoSaved: string;
-    switchToLight: string;
-    switchToDark: string;
-    lightMode: string;
-    darkMode: string;
-    languageLabel: string;
-    loadSample: string;
-    resetForm: string;
-    downloadCv: string;
-    generatingPdf: string;
-    generatingDocx: string;
-    downloadMenuLabel: string;
-    downloadPdfTitle: string;
-    downloadPdfDesc: string;
-    downloadDocxTitle: string;
-    downloadDocxDesc: string;
-  };
-  status: {
-    validationFailedTitle: string;
-    validationMissingPrefix: string;
-    missingBeforeDownload: string;
-    generatingDoc: (format: string) => string;
-    downloadSuccess: (format: string) => string;
-    downloadError: (format: string, detail: string) => string;
-    downloadErrorFallback: string;
-    sampleLoaded: string;
-    formCleared: string;
-    jumpToEmpty: string;
-    closeStatus: string;
-    close: string;
-  };
-  mobileTabs: {
-    ariaLabel: string;
-    editForm: string;
-    previewA4: string;
-  };
-  footer: {
-    clientSide: string;
-    exportFormats: string;
-    createdBy: string;
-  };
-  resetModal: {
-    title: string;
-    description: string;
-    cancel: string;
-    confirm: string;
-  };
-  preview: {
-    loadingDraft: string;
-    localProcessing: string;
-    toolbarTitle: string;
-    badgeOneCol: string;
-    zoomGroupLabel: string;
-    fitScreen: string;
-    fullSize: string;
-    canvasAriaLabel: string;
-    emptyBadge: string;
-    emptyTitle: string;
-    emptyDesc: string;
-    emptyStartBtn: string;
-    emptySampleBtn: string;
-    missingNamePlaceholder: string;
-    pageOf: (current: number, total: number) => string;
-    prevPage: string;
-    nextPage: string;
-    paginationAriaLabel: string;
-  };
-  cvTemplate: {
-    summary: string;
-    education: string;
-    workExperience: string;
-    projects: string;
-    organizationExperience: string;
-    competitionExperience: string;
-    certification: string;
-    skills: string;
-    gpaLabel: string;
-    relevantCourseworkLabel: string;
-    present: string;
-    candidateFallback: string;
-    monthsShort: string[];
-  };
-  validation: {
-    fullNameRequired: string;
-    fullNameMissing: string;
-    phoneRequired: string;
-    phoneMissing: string;
-    emailRequired: string;
-    emailMissing: string;
-    summaryRequired: string;
-    summaryMissing: string;
-    eduInstRequired: string;
-    eduMinOne: string;
-    eduMissing: string;
-    workCompanyRequired: string;
-    workRoleRequired: string;
-    workMinOne: string;
-    workMissing: string;
-  };
-  editor: {
-    navAriaLabel: string;
-    navTitle: string;
-    navBadge: string;
-    navIncomplete: string;
-    navComplete: string;
-    navItems: {
-      headline: string;
-      summary: string;
-      education: string;
-      work: string;
-      projects: string;
-      organization: string;
-      competition: string;
-      certification: string;
-      skills: string;
-    };
-    badges: {
-      required: string;
-      requiredComplete: string;
-      requiredIncomplete: string;
-      optional: string;
-    };
-    warningPrefix: string;
-    period: {
-      startLabel: string;
-      endLabel: string;
-      currentLabel: string;
-    };
-    headline: {
-      title: string;
-      desc: string;
-      fullNameLabel: string;
-      fullNamePlaceholder: string;
-      phoneLabel: string;
-      phonePlaceholder: string;
-      emailLabel: string;
-      emailPlaceholder: string;
-      linkedinLabel: string;
-      linkedinPlaceholder: string;
-      portfolioLabel: string;
-      portfolioPlaceholder: string;
-    };
-    summary: {
-      title: string;
-      desc: string;
-      label: string;
-      wordCount: (count: number) => string;
-      placeholder: string;
-    };
-    formatting: {
-      boldTitle: string;
-      boldAria: string;
-      boldHint: string;
-    };
-    education: {
-      title: string;
-      desc: string;
-      itemTitle: (n: number) => string;
-      deleteAria: (n: number) => string;
-      instLabel: string;
-      instPlaceholder: string;
-      gpaLabel: string;
-      gpaPlaceholder: string;
-      courseworkLabel: string;
-      courseworkPlaceholder: string;
-      addBtn: string;
-    };
-    work: {
-      title: string;
-      desc: string;
-      itemTitle: (n: number) => string;
-      deleteAria: (n: number) => string;
-      companyLabel: string;
-      companyPlaceholder: string;
-      roleLabel: string;
-      rolePlaceholder: string;
-      bulletsLabel: string;
-      bulletAria: (bIndex: number, itemIndex: number) => string;
-      bulletPlaceholder: (bIndex: number) => string;
-      deleteBulletAria: (bIndex: number) => string;
-      deleteBulletTitle: string;
-      addBulletBtn: string;
-      addBtn: string;
-    };
-    projects: {
-      title: string;
-      desc: string;
-      itemTitle: (n: number) => string;
-      deleteAria: (n: number) => string;
-      nameLabel: string;
-      namePlaceholder: string;
-      bulletsLabel: string;
-      bulletAria: (bIndex: number, itemIndex: number) => string;
-      bulletPlaceholder: (bIndex: number) => string;
-      deleteBulletAria: (bIndex: number) => string;
-      deleteBulletTitle: string;
-      addBulletBtn: string;
-      addBtn: string;
-      disabledMsg: string;
-    };
-    organization: {
-      title: string;
-      desc: string;
-      mergeTitle: string;
-      mergeDesc: string;
-      itemTitle: (n: number) => string;
-      deleteAria: (n: number) => string;
-      nameLabel: string;
-      namePlaceholder: string;
-      roleLabel: string;
-      rolePlaceholder: string;
-      bulletsLabel: string;
-      bulletAria: (bIndex: number, itemIndex: number) => string;
-      bulletPlaceholder: (bIndex: number) => string;
-      deleteBulletAria: (bIndex: number) => string;
-      deleteBulletTitle: string;
-      addBulletBtn: string;
-      addBtn: string;
-      disabledMsg: string;
-    };
-    competition: {
-      title: string;
-      desc: string;
-      nameLabel: (n: number) => string;
-      namePlaceholder: string;
-      yearLabel: string;
-      yearPlaceholder: string;
-      deleteAria: (n: number) => string;
-      deleteTitle: string;
-      addBtn: string;
-      disabledMsg: string;
-    };
-    certification: {
-      title: string;
-      desc: string;
-      issuerLabel: (n: number) => string;
-      issuerPlaceholder: string;
-      nameLabel: (n: number) => string;
-      namePlaceholder: string;
-      dateLabel: string;
-      datePlaceholder: string;
-      deleteAria: (n: number) => string;
-      deleteTitle: string;
-      addBtn: string;
-      disabledMsg: string;
-    };
-    skills: {
-      title: string;
-      descPrefix: string;
-      descBold: string;
-      descSuffix: string;
-      categoryLabel: (n: number) => string;
-      categoryPlaceholder: string;
-      listLabel: string;
-      listPlaceholder: string;
-      deleteAria: (n: number) => string;
-      deleteTitle: string;
-      addBtn: string;
-      disabledMsg: string;
-    };
-  };
-}
-
-export const TRANSLATIONS: Record<Language, Translations> = {
+export const TRANSLATIONS = {
   id: {
     langCode: "id",
     header: {
-      // subtitle: "Template 1 Kolom Standar ATS • Tersimpan Otomatis",
       autoSaved: "Tersimpan Otomatis",
       switchToLight: "Ubah tampilan editor ke mode terang",
       switchToDark: "Ubah tampilan editor ke mode gelap",
@@ -302,7 +42,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         `Gagal membuat file ${format}: ${detail}`,
       downloadErrorFallback: "Terjadi kendala saat membuat file.",
       sampleLoaded:
-        "Contoh data CV (Raka Pratama) berhasil dimuat ke dalam form.",
+        "Contoh data CV berhasil dimuat ke dalam form.",
       formCleared: "Semua kolom form telah dikosongkan.",
       jumpToEmpty: "Lompat ke Kolom Kosong",
       closeStatus: "Tutup pesan status",
@@ -332,7 +72,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       localProcessing:
         "Data Anda diproses 100% di browser tanpa dikirim ke server.",
       toolbarTitle: "Pratinjau",
-      // badgeOneCol: "1 Kolom Standar",
+      badgeOneCol: "",
       zoomGroupLabel: "Pengaturan skala tampilan kertas A4",
       fitScreen: "Pas Layar",
       fullSize: "Ukuran Penuh",
@@ -430,6 +170,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         title: "Headline & Kontak",
         desc: "Nama dirender rata tengah huruf kapital tebal. Hanya kontak yang diisi yang akan ditampilkan dengan pemisah garis vertikal.",
         fullNameLabel: "Nama Lengkap",
+        fullNamePlaceholder: "",
         phoneLabel: "No. HP / WhatsApp",
         phonePlaceholder: "Contoh: +62 812-3456-7890",
         emailLabel: "Alamat Email",
@@ -563,6 +304,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       skills: {
         title: "Keahlian",
         descPrefix: "Kelompokkan keahlian berdasarkan kategori",
+        descBold: "",
+        descSuffix: "",
         categoryLabel: (n) => `Nama Kategori #${n}`,
         categoryPlaceholder: "Contoh: Data Analysis",
         listLabel: "Daftar Keahlian",
@@ -575,6 +318,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
     },
   },
+
   en: {
     langCode: "en",
     header: {
@@ -609,7 +353,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         `Failed to create ${format} file: ${detail}`,
       downloadErrorFallback: "An error occurred while generating the file.",
       sampleLoaded:
-        "Sample CV data (Raka Pratama) has been loaded into the form.",
+        "Sample CV data has been loaded into the form.",
       formCleared: "All form fields have been cleared.",
       jumpToEmpty: "Jump to Empty Field",
       closeStatus: "Close status message",
@@ -686,7 +430,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     validation: {
       fullNameRequired: "Full name is required before downloading the CV.",
       fullNameMissing: "Full Name in Headline & Contact",
-      phoneRequired: "Phone / WhatsApp number is required before downloading the CV.",
+      phoneRequired:
+        "Phone / WhatsApp number is required before downloading the CV.",
       phoneMissing: "Phone / WhatsApp in Headline & Contact",
       emailRequired: "Email address is required before downloading the CV.",
       emailMissing: "Email Address in Headline & Contact",
@@ -736,6 +481,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         title: "Headline & Contact",
         desc: "Your name is rendered centered in bold uppercase. Only filled contact fields are shown separated by vertical bars.",
         fullNameLabel: "Full Name",
+        fullNamePlaceholder: "",
         phoneLabel: "Phone / WhatsApp",
         phonePlaceholder: "Example: +62 812-3456-7890",
         emailLabel: "Email Address",
@@ -764,7 +510,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         itemTitle: (n) => `Education #${n}`,
         deleteAria: (n) => `Delete Education #${n}`,
         instLabel: "Institution & Major",
-        instPlaceholder: "Example: Nusantara University - B.S. in Computer Science",
+        instPlaceholder:
+          "Example: Nusantara University - B.S. in Computer Science",
         gpaLabel: "GPA (Optional)",
         gpaPlaceholder: "Example: 3.85 / 4.00",
         courseworkLabel: "Relevant Coursework (Optional)",
@@ -820,8 +567,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         itemTitle: (n) => `Organization #${n}`,
         deleteAria: (n) => `Delete Organization #${n}`,
         nameLabel: "Organization / Community Name",
-        namePlaceholder:
-          "Example: Informatics Student Association (HMTI)",
+        namePlaceholder: "Example: Informatics Student Association (HMTI)",
         roleLabel: "Role / Position",
         rolePlaceholder: "Example: Core Team - Data & Machine Learning Track",
         bulletsLabel: "Contributions & Activities",
@@ -868,6 +614,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       skills: {
         title: "Skills",
         descPrefix: "Group your skills by category",
+        descBold: "",
+        descSuffix: "",
         categoryLabel: (n) => `Category Name #${n}`,
         categoryPlaceholder: "Example: Data Analysis",
         listLabel: "Skill List",
