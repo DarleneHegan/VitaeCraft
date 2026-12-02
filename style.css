@@ -7,61 +7,106 @@
    elemen lewat JavaScript.
 ============================================================================ */
 
-/* 1. Palet Warna Mode Terang (Default) */
+/* 1. Palet Warna Mode Terang — Tema Gemini AI (Default) */
 :root {
-  --bg-app: #DCE7F7;
-  --bg-surface: #EEF4FF;
-  --bg-subtle: #E0ECFF;
-  --bg-input: #F8FBFF;
-  --border-hairline: #C7D7F0;
-  --border-control: #9BB5DC;
-  --text-primary: #111317;
-  --text-secondary: #3B4A63;
-  --accent-blue: #2574F5;
-  --accent-blue-hover: #185ED6;
-  --accent-blue-soft: #D0E3FF;
-  --accent-blue-text: #0F47A8;
-  --accent-lime: #C8F82A;
-  --accent-lime-hover: #B7E818;
-  --accent-lime-soft: #E7F9A8;
-  --accent-ink: #12151C;
-  --status-green: #065F46;
-  --status-green-soft: #C8F82A;
-  --status-red: #B91C1C;
-  --status-red-soft: #FFE4E6;
+  color-scheme: light;
+  --bg-app: #F0F4F9;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #E9EEF6;
+  --bg-input: #F8FAFD;
+  --border-hairline: rgba(31, 31, 31, 0.06);
+  --border-control: rgba(31, 31, 31, 0.10);
+  --text-primary: #1F1F1F;
+  --text-secondary: #444746;
+  --accent-blue: #1A73E8;
+  --accent-blue-hover: #1557B0;
+  --accent-blue-soft: #D3E3FD;
+  --accent-blue-text: #0842A0;
+  --accent-lime: #1A73E8;
+  --accent-lime-hover: #1557B0;
+  --accent-lime-soft: #D3E3FD;
+  --accent-on-primary: #FFFFFF;
+  --accent-ink: #1F1F1F;
+  --status-green: #0F5223;
+  --status-green-soft: #C4EED0;
+  --status-red: #B3261E;
+  --status-red-soft: #F9DEDC;
   --status-amber: #92400E;
   --status-amber-soft: #FEF08A;
 }
 
-/* 2. Palet Warna Mode Gelap (aktif saat <html class="dark">) */
+/* 2. Palet Warna Mode Gelap — Tema Gemini AI Dark (aktif saat <html class="dark">) */
 .dark {
-  --bg-app: #0E131D;
-  --bg-surface: #171F2E;
-  --bg-subtle: #202B3F;
-  --bg-input: #121824;
-  --border-hairline: #2B3952;
-  --border-control: #435678;
-  --text-primary: #F3F7FF;
-  --text-secondary: #9EB0CC;
-  --accent-blue: #3B82F6;
-  --accent-blue-hover: #60A5FA;
-  --accent-blue-soft: #1E3A6E;
-  --accent-blue-text: #93C5FD;
-  --accent-lime: #C8F82A;
-  --accent-lime-hover: #D6FF4D;
-  --accent-lime-soft: #2A3810;
-  --accent-ink: #C8F82A;
-  --status-green: #111317;
-  --status-green-soft: #C8F82A;
-  --status-red: #FCA5A5;
-  --status-red-soft: #450A0A;
+  color-scheme: dark;
+  --bg-app: #131314;
+  --bg-surface: #1E1F20;
+  --bg-subtle: #282A2C;
+  --bg-input: #131314;
+  --border-hairline: rgba(255, 255, 255, 0.06);
+  --border-control: rgba(255, 255, 255, 0.10);
+  --text-primary: #E3E3E3;
+  --text-secondary: #C4C7C5;
+  --accent-blue: #4285F4;
+  --accent-blue-hover: #5C9BF8;
+  --accent-blue-soft: #004A77;
+  --accent-blue-text: #C2E7FF;
+  --accent-lime: #4285F4;
+  --accent-lime-hover: #5C9BF8;
+  --accent-lime-soft: #004A77;
+  --accent-on-primary: #FFFFFF;
+  --accent-ink: #A8C7FA;
+  --status-green: #C4EED0;
+  --status-green-soft: #0F5223;
+  --status-red: #F2B8B5;
+  --status-red-soft: #601410;
   --status-amber: #FDE047;
   --status-amber-soft: #422006;
 }
 
-/* 3. Pengaturan Dasar Halaman */
+/* 3. Pengaturan Dasar Halaman & Scrollbar (Ikut Gelap saat Dark Mode) */
 html {
   scroll-behavior: smooth;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(31, 31, 31, 0.22) transparent;
+}
+
+.dark * {
+  scrollbar-color: rgba(255, 255, 255, 0.22) #1E1F20;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #1E1F20;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(31, 31, 31, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 31, 31, 0.35);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.24);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.38);
 }
 
 body {
@@ -119,6 +164,109 @@ textarea:disabled,
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ============================================================================
+   From Uiverse.io by JustCode14 - https://uiverse.io/JustCode14/red-dingo-61
+   MIT License, Copyright (c) JustCode14
+   (Class di-scope dengan prefix `theme-switch` agar tidak bentrok)
+============================================================================ */
+.theme-switch {
+  font-size: 17px;
+  position: relative;
+  display: inline-block;
+  width: 4em;
+  height: 2.2em;
+  border-radius: 30px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.theme-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.theme-switch__slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #2a2a2a;
+  transition: 0.4s;
+  border-radius: 30px;
+  overflow: hidden;
+}
+
+.theme-switch input:focus-visible + .theme-switch__slider {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+.theme-switch__slider:before {
+  position: absolute;
+  content: "";
+  height: 1.2em;
+  width: 1.2em;
+  border-radius: 20px;
+  left: 0.5em;
+  bottom: 0.5em;
+  transition: 0.4s;
+  transition-timing-function: cubic-bezier(0.81, -0.04, 0.38, 1.5);
+  box-shadow: inset 8px -4px 0px 0px #fff;
+}
+
+.theme-switch input:checked + .theme-switch__slider {
+  background-color: #00a6ff;
+}
+
+.theme-switch input:checked + .theme-switch__slider:before {
+  transform: translateX(1.8em);
+  box-shadow: inset 15px -4px 0px 15px #ffcf48;
+}
+
+.theme-switch__star {
+  background-color: #fff;
+  border-radius: 50%;
+  position: absolute;
+  width: 5px;
+  transition: all 0.4s;
+  height: 5px;
+}
+
+.theme-switch__star--1 {
+  left: 2.5em;
+  top: 0.5em;
+}
+
+.theme-switch__star--2 {
+  left: 2.2em;
+  top: 1.2em;
+}
+
+.theme-switch__star--3 {
+  left: 3em;
+  top: 0.9em;
+}
+
+.theme-switch input:checked ~ .theme-switch__slider .theme-switch__star {
+  opacity: 0;
+}
+
+.theme-switch__cloud {
+  width: 3.5em;
+  position: absolute;
+  bottom: -1.4em;
+  left: -1.1em;
+  opacity: 0;
+  transition: all 0.4s;
+}
+
+.theme-switch input:checked ~ .theme-switch__slider .theme-switch__cloud {
+  opacity: 1;
 }
 
 /* 5. Aturan Cetak (@media print) — Fallback jika memakai Ctrl+P / window.print() */

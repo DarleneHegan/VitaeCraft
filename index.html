@@ -15,6 +15,7 @@
   `npx serve .`), bukan klik dua kali langsung dari File Explorer.
 -->
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -25,8 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
+    rel="stylesheet" />
 
   <!-- 2. Tailwind CSS Play CDN (tanpa perlu build tool) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -84,16 +84,18 @@
          Header ini berisi logo/brand, pengalih bahasa, dark mode, muat contoh,
          kosongkan form, dan menu dropdown download PDF/DOCX.
     ======================================================================= -->
-    <header class="sticky top-0 lg:static shrink-0 z-30 pt-3 sm:pt-4 px-3 sm:px-6 bg-[var(--bg-app)]/85 backdrop-blur-md no-print">
-      <div class="w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[28px] sm:rounded-full px-4 sm:px-6 py-2.5 shadow-[0_8px_24px_rgba(17,19,23,0.05)] flex flex-wrap items-center justify-between gap-3">
+    <header
+      class="sticky top-0 lg:static shrink-0 z-30 pt-3 sm:pt-4 px-3 sm:px-6 bg-[var(--bg-app)]/85 backdrop-blur-md no-print">
+      <div
+        class="w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[28px] sm:rounded-full px-4 sm:px-6 py-2.5 shadow-[0_8px_24px_rgba(17,19,23,0.05)] flex flex-wrap items-center justify-between gap-3">
 
         <!-- Brand Title & Ikon Squircle -->
         <div class="flex items-center gap-3">
           <div
-            class="w-10 h-10 rounded-2xl bg-[var(--accent-lime)] text-[#111317] flex items-center justify-center shrink-0 shadow-sm"
-            aria-hidden="true"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#4285F4] via-[#9B72CB] to-[#D96570] text-white flex items-center justify-center shrink-0 shadow-sm"
+            aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
               <line x1="8" y1="13" x2="16" y2="13" />
@@ -111,54 +113,59 @@
         <div class="flex flex-wrap items-center gap-2 shrink-0">
 
           <!-- Language Switcher (ID / EN) dengan animasi pill geser -->
-          <div
-            id="lang-switcher"
-            role="group"
-            aria-label="Pilih bahasa aplikasi"
-            class="relative inline-grid grid-cols-2 items-center min-h-[42px] p-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-hairline)] shrink-0"
-          >
+          <div id="lang-switcher" role="group" aria-label="Pilih bahasa aplikasi"
+            class="relative inline-grid grid-cols-2 items-center min-h-[42px] p-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-hairline)] shrink-0">
             <!-- Indikator biru yang bergeser dengan transform translate-x -->
-            <span
-              id="lang-pill-indicator"
-              aria-hidden="true"
-              class="pointer-events-none absolute top-1 bottom-1 left-1 w-10 rounded-full bg-[var(--accent-blue)] shadow-xs transition-transform duration-200 ease-out translate-x-0"
-            ></span>
-            <button
-              id="btn-lang-id"
-              type="button"
-              aria-pressed="true"
-              class="relative z-10 inline-flex items-center justify-center w-10 min-h-[32px] rounded-full text-sm font-bold transition-colors text-white"
-            >
-              ID
+            <span id="lang-pill-indicator" aria-hidden="true"
+              class="pointer-events-none absolute top-1 bottom-1 left-1 w-14 rounded-full bg-[var(--accent-blue)] shadow-xs transition-transform duration-[400ms] [transition-timing-function:cubic-bezier(0.81,-0.04,0.38,1.5)] translate-x-0"></span>
+            <button id="btn-lang-id" type="button" aria-pressed="true"
+              class="relative z-10 inline-flex items-center justify-center gap-1.5 w-14 min-h-[32px] rounded-full text-sm font-bold transition-colors text-white">
+              <!-- Simbol Bendera Indonesia -->
+              <svg width="14" height="14" viewBox="0 0 16 16" class="rounded-full shrink-0 ring-1 ring-black/15"
+                aria-hidden="true">
+                <rect width="16" height="8" y="0" fill="#E11D48" />
+                <rect width="16" height="8" y="8" fill="#FFFFFF" />
+              </svg>
+              <span>ID</span>
             </button>
-            <button
-              id="btn-lang-en"
-              type="button"
-              aria-pressed="false"
-              class="relative z-10 inline-flex items-center justify-center w-10 min-h-[32px] rounded-full text-sm font-bold transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            >
-              EN
+            <button id="btn-lang-en" type="button" aria-pressed="false"
+              class="relative z-10 inline-flex items-center justify-center gap-1.5 w-14 min-h-[32px] rounded-full text-sm font-bold transition-colors text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+              <!-- Simbol Bendera Inggris (UK) -->
+              <svg width="14" height="14" viewBox="0 0 16 16" class="rounded-full shrink-0 ring-1 ring-black/15"
+                aria-hidden="true">
+                <rect width="16" height="16" fill="#012169" />
+                <path d="M0 0 L16 16 M16 0 L0 16" stroke="#FFFFFF" stroke-width="2.8" />
+                <path d="M0 0 L16 16 M16 0 L0 16" stroke="#C8102E" stroke-width="1.4" />
+                <path d="M8 0 V16 M0 8 H16" stroke="#FFFFFF" stroke-width="4.2" />
+                <path d="M8 0 V16 M0 8 H16" stroke="#C8102E" stroke-width="2.4" />
+              </svg>
+              <span>EN</span>
             </button>
           </div>
 
-          <!-- Tombol Toggle Dark / Light Mode -->
-          <button
-            id="btn-theme-toggle"
-            type="button"
-            aria-label="Ubah tampilan editor ke mode gelap"
-            class="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 sm:px-3 sm:w-auto sm:px-4 py-2 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--border-hairline)] text-[var(--text-primary)] border border-[var(--border-hairline)] text-sm font-semibold whitespace-nowrap transition-colors"
-          >
-            <span id="theme-icon" class="inline-flex items-center" aria-hidden="true"></span>
-            <span id="theme-label">Mode Gelap</span>
-          </button>
+          <!--
+            From Uiverse.io by JustCode14 - https://uiverse.io/JustCode14/red-dingo-61
+            MIT License, Copyright (c) JustCode14
+          -->
+          <label class="theme-switch" title="Ubah tampilan editor ke mode gelap">
+            <input id="btn-theme-toggle" type="checkbox" checked aria-label="Ubah tampilan editor ke mode gelap" />
+            <span class="theme-switch__slider">
+              <span class="theme-switch__star theme-switch__star--1" aria-hidden="true"></span>
+              <span class="theme-switch__star theme-switch__star--2" aria-hidden="true"></span>
+              <span class="theme-switch__star theme-switch__star--3" aria-hidden="true"></span>
+              <svg viewBox="0 0 16 16" class="theme-switch__cloud" aria-hidden="true">
+                <path transform="matrix(.77976 0 0 .78395-299.99-418.63)" fill="#fff"
+                  d="m391.84 540.91c-.421-.329-.949-.524-1.523-.524-1.351 0-2.451 1.084-2.485 2.435-1.395.526-2.388 1.88-2.388 3.466 0 1.874 1.385 3.423 3.182 3.667v.034h12.73v-.006c1.775-.104 3.182-1.584 3.182-3.395 0-1.747-1.309-3.186-2.994-3.379.007-.106.011-.214.011-.322 0-2.707-2.271-4.901-5.072-4.901-2.073 0-3.856 1.202-4.643 2.925">
+                </path>
+              </svg>
+            </span>
+          </label>
 
-          <!-- Tombol Muat Contoh CV -->
-          <button
-            id="btn-load-sample"
-            type="button"
-            class="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 sm:px-3 sm:w-auto sm:px-4 py-2 rounded-full bg-[var(--bg-input)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-control)] text-sm font-semibold whitespace-nowrap transition-colors"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <!-- Tombol Muat Contoh CV (lebar tetap agar shape sama di ID & EN) -->
+          <button id="btn-load-sample" type="button"
+            class="inline-flex items-center justify-center gap-2 min-h-[42px] w-[172px] px-4 py-2 rounded-full bg-[var(--bg-input)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-control)] text-sm font-semibold whitespace-nowrap transition-colors">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
               <line x1="12" y1="18" x2="12" y2="12" />
@@ -167,13 +174,11 @@
             <span id="label-load-sample">Muat Contoh CV</span>
           </button>
 
-          <!-- Tombol Kosongkan Form -->
-          <button
-            id="btn-reset-form"
-            type="button"
-            class="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 sm:px-3 sm:w-auto sm:px-4 py-2 rounded-full bg-[var(--bg-input)] hover:bg-[var(--status-red-soft)] text-[var(--status-red)] border border-[var(--border-control)] text-sm font-semibold whitespace-nowrap transition-colors"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <!-- Tombol Kosongkan Form (lebar tetap agar shape sama di ID & EN) -->
+          <button id="btn-reset-form" type="button"
+            class="inline-flex items-center justify-center gap-2 min-h-[42px] w-[172px] px-4 py-2 rounded-full bg-[var(--bg-input)] hover:bg-[var(--status-red-soft)] text-[var(--status-red)] border border-[var(--border-control)] text-sm font-semibold whitespace-nowrap transition-colors">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 6h18" />
               <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
               <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
@@ -185,91 +190,51 @@
 
           <!-- Dropdown Download CV (PDF & DOCX) -->
           <div id="download-menu-wrapper" class="relative">
-            <button
-              id="btn-download-toggle"
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              class="inline-flex items-center justify-center gap-2 min-h-[42px] px-5 sm:px-4 sm:w-[168px] py-2 rounded-full bg-[var(--accent-lime)] hover:bg-[var(--accent-lime-hover)] text-[#111317] text-sm font-bold shadow-sm whitespace-nowrap transition-colors disabled:opacity-60"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <button id="btn-download-toggle" type="button" aria-haspopup="menu" aria-expanded="false"
+              class="inline-flex items-center justify-center gap-2 min-h-[42px] w-[178px] px-4 py-2 rounded-full bg-[var(--accent-lime)] hover:bg-[var(--accent-lime-hover)] text-[var(--accent-on-primary)] text-sm font-bold shadow-sm whitespace-nowrap transition-colors disabled:opacity-60">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
               <span id="label-download-cv">Download CV</span>
-              <svg
-                id="download-chevron"
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-                class="transition-transform duration-150"
-              >
+              <svg id="download-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                class="transition-transform duration-150">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </button>
 
             <!-- Popover Menu Format Download (default disembunyikan dengan class "hidden") -->
-            <div
-              id="download-menu"
-              role="menu"
-              aria-label="Pilih format unduhan CV"
-              class="hidden absolute right-0 mt-2.5 w-64 rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-2 shadow-2xl z-50 space-y-1.5"
-            >
-              <button
-                id="btn-download-pdf"
-                type="button"
-                role="menuitem"
-                class="w-full flex items-center gap-3 p-2.5 rounded-2xl hover:bg-[var(--bg-subtle)] text-left transition-colors group"
-              >
-                <span
-                  class="w-10 h-10 rounded-xl bg-[#FFE4E6] text-[#E11D48] border border-[#FDA4AF] flex flex-col items-center justify-center shrink-0 shadow-2xs"
+            <div id="download-menu" role="menu" aria-label="Pilih format unduhan CV"
+              class="hidden absolute right-0 mt-2.5 w-64 rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-2 shadow-2xl z-50 space-y-1.5">
+              <button id="btn-download-pdf" type="button" role="menuitem"
+                class="w-full flex items-center gap-3 p-2.5 rounded-2xl hover:bg-[var(--bg-subtle)] text-left transition-colors group">
+                <img
+                  src="./assets/pdf-logo.svg"
+                  alt=""
                   aria-hidden="true"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                  </svg>
-                  <span class="text-[9px] font-extrabold leading-none tracking-tighter mt-0.5">PDF</span>
-                </span>
+                  class="w-8 h-8 object-contain shrink-0"
+                />
                 <div class="min-w-0 flex-1">
                   <span id="label-pdf-title" class="block font-display text-sm font-bold text-[var(--text-primary)]">
                     Download PDF (.pdf)
                   </span>
-                  <span id="label-pdf-desc" class="block text-[11px] text-[var(--text-secondary)]">
-                    Dokumen A4 siap kirim &amp; cetak
-                  </span>
                 </div>
               </button>
 
-              <button
-                id="btn-download-docx"
-                type="button"
-                role="menuitem"
-                class="w-full flex items-center gap-3 p-2.5 rounded-2xl hover:bg-[var(--bg-subtle)] text-left transition-colors group"
-              >
-                <span
-                  class="w-10 h-10 rounded-xl bg-[#D0E3FF] text-[#1D4ED8] border border-[#93C5FD] flex flex-col items-center justify-center shrink-0 shadow-2xs"
+              <button id="btn-download-docx" type="button" role="menuitem"
+                class="w-full flex items-center gap-3 p-2.5 rounded-2xl hover:bg-[var(--bg-subtle)] text-left transition-colors group">
+                <img
+                  src="./assets/word-logo.svg"
+                  alt=""
                   aria-hidden="true"
-                >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                  </svg>
-                  <span class="text-[8.5px] font-extrabold leading-none tracking-tighter mt-0.5">DOCX</span>
-                </span>
+                  class="w-8 h-8 object-contain shrink-0"
+                />
                 <div class="min-w-0 flex-1">
                   <span id="label-docx-title" class="block font-display text-sm font-bold text-[var(--text-primary)]">
                     Download Word (.docx)
-                  </span>
-                  <span id="label-docx-desc" class="block text-[11px] text-[var(--text-secondary)]">
-                    Bisa diedit di Microsoft Word
                   </span>
                 </div>
               </button>
@@ -292,16 +257,10 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start lg:items-stretch lg:h-full">
 
         <!-- Panel Kiri: Form Editor CV (di-render oleh js/editor.js) -->
-        <div
-          id="panel-editor"
-          class="lg:col-span-6 lg:h-full lg:overflow-y-auto lg:pr-2 block no-print"
-        ></div>
+        <div id="panel-editor" class="lg:col-span-6 lg:h-full lg:overflow-y-auto lg:pr-2 block no-print"></div>
 
         <!-- Panel Kanan: Pratinjau Kertas A4 (di-render oleh js/preview.js) -->
-        <div
-          id="panel-preview"
-          class="lg:col-span-6 lg:h-full lg:overflow-hidden hidden lg:flex lg:flex-col"
-        ></div>
+        <div id="panel-preview" class="lg:col-span-6 lg:h-full lg:overflow-hidden hidden lg:flex lg:flex-col"></div>
 
       </div>
     </main>
@@ -311,35 +270,22 @@
          Muncul melayang di bagian bawah layar HP/Tablet untuk pindah antara
          Edit Form dan Preview A4.
     ======================================================================= -->
-    <div
-      id="mobile-tab-bar"
-      role="tablist"
+    <div id="mobile-tab-bar" role="tablist"
       aria-label="Pengalih tampilan Editor Form dan Pratinjau CV pada layar seluler"
-      class="lg:hidden fixed bottom-3 inset-x-4 z-30 bg-[#12151C] border border-[#2B3952] rounded-full p-1.5 shadow-xl flex items-center gap-1.5 no-print"
-    >
-      <button
-        id="btn-tab-editor"
-        type="button"
-        role="tab"
-        aria-selected="true"
-        aria-controls="panel-editor"
-        class="flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-sm font-bold transition-colors bg-[var(--accent-lime)] text-[#111317]"
-      >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      class="lg:hidden fixed bottom-3 inset-x-4 z-30 bg-[#1E1F20] border border-[#333537] rounded-full p-1.5 shadow-xl flex items-center gap-1.5 no-print">
+      <button id="btn-tab-editor" type="button" role="tab" aria-selected="true" aria-controls="panel-editor"
+        class="flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-sm font-bold transition-colors bg-[var(--accent-lime)] text-[var(--accent-on-primary)]">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 20h9" />
           <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
         </svg>
         <span id="label-tab-editor">Edit Form CV</span>
       </button>
-      <button
-        id="btn-tab-preview"
-        type="button"
-        role="tab"
-        aria-selected="false"
-        aria-controls="panel-preview"
-        class="flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-sm font-bold transition-colors bg-transparent text-white/80 hover:text-white"
-      >
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button id="btn-tab-preview" type="button" role="tab" aria-selected="false" aria-controls="panel-preview"
+        class="flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-sm font-bold transition-colors bg-transparent text-white/80 hover:text-white">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
           <circle cx="12" cy="12" r="3" />
         </svg>
@@ -350,7 +296,8 @@
     <!-- =======================================================================
          FOOTER
     ======================================================================= -->
-    <footer class="shrink-0 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3 px-4 sm:px-6 text-sm font-medium text-[var(--text-secondary)] no-print">
+    <footer
+      class="shrink-0 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3 px-4 sm:px-6 text-sm font-medium text-[var(--text-secondary)] no-print">
       <div class="w-full flex items-center justify-center">
         <p class="inline-flex items-center gap-1.5">
           <span>Author:</span>
@@ -365,40 +312,25 @@
          RESET FORM CONFIRMATION MODAL
          Bisa ditutup dengan klik tombol Batal, klik area luar, atau tekan Esc.
     ======================================================================= -->
-    <div
-      id="reset-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-reset-title"
+    <div id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="modal-reset-title"
       aria-describedby="modal-reset-desc"
-      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs no-print"
-    >
-      <div class="w-full max-w-md rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-7 shadow-2xl">
-        <h2
-          id="modal-reset-title"
-          class="font-display text-xl font-bold text-[var(--text-primary)] mb-2"
-        >
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs no-print">
+      <div
+        class="w-full max-w-md rounded-[28px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-7 shadow-2xl">
+        <h2 id="modal-reset-title" class="font-display text-xl font-bold text-[var(--text-primary)] mb-2">
           Kosongkan Semua Kolom Form?
         </h2>
-        <p
-          id="modal-reset-desc"
-          class="text-sm text-[var(--text-secondary)] mb-6 leading-relaxed"
-        >
-          Tindakan ini akan menghapus seluruh isian CV yang tersimpan di browser Anda saat ini. Anda tetap dapat memuat contoh data kembali kapan saja.
+        <p id="modal-reset-desc" class="text-sm text-[var(--text-secondary)] mb-6 leading-relaxed">
+          Tindakan ini akan menghapus seluruh isian CV yang tersimpan di browser Anda saat ini. Anda tetap dapat memuat
+          contoh data kembali kapan saja.
         </p>
         <div class="flex flex-wrap items-center justify-end gap-3">
-          <button
-            id="btn-reset-cancel"
-            type="button"
-            class="min-h-[42px] px-5 py-2 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--border-hairline)] text-[var(--text-primary)] text-sm font-semibold transition-colors"
-          >
+          <button id="btn-reset-cancel" type="button"
+            class="min-h-[42px] px-5 py-2 rounded-full bg-[var(--bg-subtle)] hover:bg-[var(--border-hairline)] text-[var(--text-primary)] text-sm font-semibold transition-colors">
             Batal (Esc)
           </button>
-          <button
-            id="btn-reset-confirm"
-            type="button"
-            class="min-h-[42px] px-5 py-2 rounded-full bg-[var(--status-red)] hover:opacity-90 text-white text-sm font-semibold transition-opacity"
-          >
+          <button id="btn-reset-confirm" type="button"
+            class="min-h-[42px] px-5 py-2 rounded-full bg-[var(--status-red)] hover:opacity-90 text-white text-sm font-semibold transition-opacity">
             Ya, Kosongkan Form
           </button>
         </div>
@@ -412,4 +344,5 @@
   <!-- Entry Point JavaScript (ES Module) -->
   <script type="module" src="./js/app.js"></script>
 </body>
+
 </html>

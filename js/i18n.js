@@ -71,7 +71,7 @@ export const TRANSLATIONS = {
       loadingDraft: "Memuat draf CV dari penyimpanan lokal browser...",
       localProcessing:
         "Data Anda diproses 100% di browser tanpa dikirim ke server.",
-      toolbarTitle: "Pratinjau",
+      toolbarTitle: "Pratinjau ATS",
       badgeOneCol: "",
       zoomGroupLabel: "Pengaturan skala tampilan kertas A4",
       fitScreen: "Pas Layar",
@@ -381,8 +381,7 @@ export const TRANSLATIONS = {
       loadingDraft: "Loading CV draft from browser local storage...",
       localProcessing:
         "Your data is processed 100% in the browser without being sent to any server.",
-      toolbarTitle: "A4 Paper Preview (ATS Monochrome)",
-      badgeOneCol: "1-Column Standard",
+      toolbarTitle: "ATS Preview",
       zoomGroupLabel: "A4 paper preview zoom controls",
       fitScreen: "Fit Screen",
       fullSize: "Full Size",

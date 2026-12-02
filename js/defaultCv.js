@@ -253,7 +253,7 @@ export const SAMPLE_CV_DATA_EN = {
   education: [
     {
       id: "edu-sample-1",
-      institutionAndMajor: "Nusantara University - B.S. in Computer Science",
+      institutionAndMajor: "XXXXX Universitas - Computer Science",
       startDate: "2023-08",
       endDate: "",
       isCurrent: true,
@@ -265,8 +265,8 @@ export const SAMPLE_CV_DATA_EN = {
   workExperience: [
     {
       id: "work-sample-1",
-      company: "PT Nusantara Teknologi Digital",
-      role: "Operational & Data Analytics Intern",
+      company: "PT XXXXXX",
+      role: "Admin",
       startDate: "2026-05",
       endDate: "",
       isCurrent: true,

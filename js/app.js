@@ -31,23 +31,6 @@ const STORAGE_KEY = "ats_cv_generator_draft_v1";
 const THEME_KEY = "ats_cv_generator_theme_v1";
 const LANG_KEY = "ats_cv_generator_lang_v1";
 
-// Ikon Matahari (Light Mode) & Bulan (Dark Mode)
-const SUN_ICON = `
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 2v2" /><path d="M12 20v2" />
-    <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
-    <path d="M2 12h2" /><path d="M20 12h2" />
-    <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
-  </svg>
-`;
-
-const MOON_ICON = `
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-  </svg>
-`;
-
 // ============================================================================
 // 1. STATE TERPUSAT APLIKASI (Pengganti useState di React)
 // ============================================================================
@@ -71,8 +54,6 @@ const dom = {
   btnLangId: document.getElementById("btn-lang-id"),
   btnLangEn: document.getElementById("btn-lang-en"),
   btnThemeToggle: document.getElementById("btn-theme-toggle"),
-  themeIcon: document.getElementById("theme-icon"),
-  themeLabel: document.getElementById("theme-label"),
   btnLoadSample: document.getElementById("btn-load-sample"),
   labelLoadSample: document.getElementById("label-load-sample"),
   btnResetForm: document.getElementById("btn-reset-form"),
@@ -84,10 +65,8 @@ const dom = {
   downloadMenu: document.getElementById("download-menu"),
   btnDownloadPdf: document.getElementById("btn-download-pdf"),
   labelPdfTitle: document.getElementById("label-pdf-title"),
-  labelPdfDesc: document.getElementById("label-pdf-desc"),
   btnDownloadDocx: document.getElementById("btn-download-docx"),
   labelDocxTitle: document.getElementById("label-docx-title"),
-  labelDocxDesc: document.getElementById("label-docx-desc"),
   statusBanner: document.getElementById("status-banner"),
   panelEditor: document.getElementById("panel-editor"),
   panelPreview: document.getElementById("panel-preview"),
@@ -198,30 +177,28 @@ function renderChrome() {
 
   // Switcher Bahasa ID / EN
   dom.langSwitcher.setAttribute("aria-label", t.header.languageLabel);
-  dom.langPill.classList.toggle("translate-x-10", state.lang === "en");
+  dom.langPill.classList.toggle("translate-x-14", state.lang === "en");
   dom.langPill.classList.toggle("translate-x-0", state.lang === "id");
 
   dom.btnLangId.setAttribute("aria-pressed", String(state.lang === "id"));
-  dom.btnLangId.className = `relative z-10 inline-flex items-center justify-center w-10 min-h-[32px] rounded-full text-sm font-bold transition-colors ${
+  dom.btnLangId.className = `relative z-10 inline-flex items-center justify-center gap-1.5 w-14 min-h-[32px] rounded-full text-sm font-bold transition-colors ${
     state.lang === "id"
       ? "text-white"
       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
   }`;
 
   dom.btnLangEn.setAttribute("aria-pressed", String(state.lang === "en"));
-  dom.btnLangEn.className = `relative z-10 inline-flex items-center justify-center w-10 min-h-[32px] rounded-full text-sm font-bold transition-colors ${
+  dom.btnLangEn.className = `relative z-10 inline-flex items-center justify-center gap-1.5 w-14 min-h-[32px] rounded-full text-sm font-bold transition-colors ${
     state.lang === "en"
       ? "text-white"
       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
   }`;
 
-  // Tombol Dark / Light Mode
-  dom.btnThemeToggle.setAttribute(
-    "aria-label",
-    state.isDarkMode ? t.header.switchToLight : t.header.switchToDark
-  );
-  dom.themeIcon.innerHTML = state.isDarkMode ? SUN_ICON : MOON_ICON;
-  dom.themeLabel.textContent = state.isDarkMode ? t.header.lightMode : t.header.darkMode;
+  // Tombol Dark / Light Mode (checked = Light Mode, unchecked = Dark Mode)
+  const themeAria = state.isDarkMode ? t.header.switchToLight : t.header.switchToDark;
+  dom.btnThemeToggle.checked = !state.isDarkMode;
+  dom.btnThemeToggle.setAttribute("aria-label", themeAria);
+  dom.btnThemeToggle.parentElement?.setAttribute("title", themeAria);
 
   // Tombol Aksi & Dropdown Download
   dom.labelLoadSample.textContent = t.header.loadSample;
@@ -242,9 +219,7 @@ function renderChrome() {
   dom.downloadMenu.classList.toggle("hidden", !state.isDownloadMenuOpen);
   dom.downloadMenu.setAttribute("aria-label", t.header.downloadMenuLabel);
   dom.labelPdfTitle.textContent = t.header.downloadPdfTitle;
-  dom.labelPdfDesc.textContent = t.header.downloadPdfDesc;
   dom.labelDocxTitle.textContent = t.header.downloadDocxTitle;
-  dom.labelDocxDesc.textContent = t.header.downloadDocxDesc;
 
   // Tab Mobile Bawah
   dom.mobileTabBar.setAttribute("aria-label", t.mobileTabs.ariaLabel);
@@ -255,12 +230,12 @@ function renderChrome() {
 
   dom.btnTabEditor.className = `flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-sm font-bold transition-colors ${
     state.activeMobileTab === "editor"
-      ? "bg-[var(--accent-lime)] text-[#111317]"
+      ? "bg-[var(--accent-lime)] text-[var(--accent-on-primary)]"
       : "bg-transparent text-white/80 hover:text-white"
   }`;
   dom.btnTabPreview.className = `flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-sm font-bold transition-colors ${
     state.activeMobileTab === "preview"
-      ? "bg-[var(--accent-lime)] text-[#111317]"
+      ? "bg-[var(--accent-lime)] text-[var(--accent-on-primary)]"
       : "bg-transparent text-white/80 hover:text-white"
   }`;
 
@@ -299,7 +274,7 @@ function renderStatusBanner() {
   const colorClasses = isError
     ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
     : isSuccess
-    ? "bg-[var(--accent-lime)] text-[#111317] border-[#A3D900]"
+    ? "bg-[var(--status-green-soft)] text-[var(--status-green)] border-[var(--status-green)]/30"
     : "bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)] border-[var(--accent-blue)]";
 
   dom.statusBanner.setAttribute("role", isError ? "alert" : "status");
@@ -489,8 +464,8 @@ function bindGlobalEvents() {
   dom.btnLangId.addEventListener("click", () => handleLanguageChange("id"));
   dom.btnLangEn.addEventListener("click", () => handleLanguageChange("en"));
 
-  // Dark / Light Mode
-  dom.btnThemeToggle.addEventListener("click", handleToggleTheme);
+  // Dark / Light Mode (event `change` pada checkbox switch)
+  dom.btnThemeToggle.addEventListener("change", handleToggleTheme);
 
   // Muat Contoh CV & Kosongkan Form
   dom.btnLoadSample.addEventListener("click", handleLoadSample);
