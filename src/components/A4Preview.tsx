@@ -174,7 +174,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
               </p>
             )}
             {Boolean(edu.relevantCoursework.trim()) && (
-              <p className="text-black break-words">
+              <p className="text-justify text-black break-words">
                 <strong className="font-bold">
                   {tCv.relevantCourseworkLabel}{" "}
                 </strong>
@@ -223,7 +223,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
             {nonEmptyBullets.length > 0 && (
               <ul className="list-disc pl-5 space-y-0.5 text-black">
                 {nonEmptyBullets.map((bullet, bIdx) => (
-                  <li key={bIdx} className="break-words">
+                  <li key={bIdx} className="text-justify break-words">
                     {renderFormattedText(bullet.trim())}
                   </li>
                 ))}
@@ -267,7 +267,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
               {nonEmptyBullets.length > 0 && (
                 <ul className="list-disc pl-5 space-y-0.5 mt-0.5 text-black">
                   {nonEmptyBullets.map((bullet, bIdx) => (
-                    <li key={bIdx} className="break-words">
+                    <li key={bIdx} className="text-justify break-words">
                       {renderFormattedText(bullet.trim())}
                     </li>
                   ))}
@@ -317,7 +317,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
               {nonEmptyBullets.length > 0 && (
                 <ul className="list-disc pl-5 space-y-0.5 text-black">
                   {nonEmptyBullets.map((bullet, bIdx) => (
-                    <li key={bIdx} className="break-words">
+                    <li key={bIdx} className="text-justify break-words">
                       {renderFormattedText(bullet.trim())}
                     </li>
                   ))}
@@ -401,7 +401,7 @@ export const A4Preview: React.FC<A4PreviewProps> = ({
                   {tCv.skills}
                 </h3>
               )}
-              <p className="text-black break-words">
+              <p className="text-justify text-black break-words">
                 {Boolean(skill.category.trim()) && (
                   <strong className="font-bold">
                     {skill.category.trim()}:{" "}

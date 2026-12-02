@@ -99,6 +99,7 @@ function createLeftRightRow(
 
 function createBulletParagraph(text: string): Paragraph {
   return new Paragraph({
+    alignment: AlignmentType.BOTH,
     bullet: { level: 0 },
     spacing: { before: 20, after: 20 },
     children: createFormattedTextRuns(text.trim()),
@@ -152,6 +153,7 @@ export async function generateAndDownloadDocx(
     paragraphs.push(createSectionHeading(t.summary));
     paragraphs.push(
       new Paragraph({
+        alignment: AlignmentType.BOTH,
         spacing: { before: 40, after: 80 },
         children: createFormattedTextRuns(data.summary.trim()),
       })
@@ -201,6 +203,7 @@ export async function generateAndDownloadDocx(
       if (edu.relevantCoursework.trim()) {
         paragraphs.push(
           new Paragraph({
+            alignment: AlignmentType.BOTH,
             spacing: { before: 10, after: 30 },
             children: [
               new TextRun({
@@ -391,6 +394,7 @@ export async function generateAndDownloadDocx(
       const hasCategory = Boolean(skill.category.trim());
       paragraphs.push(
         new Paragraph({
+          alignment: AlignmentType.BOTH,
           spacing: { before: index === 0 ? 60 : 40, after: 30 },
           children: [
             ...(hasCategory

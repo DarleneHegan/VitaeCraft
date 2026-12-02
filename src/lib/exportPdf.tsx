@@ -117,10 +117,12 @@ const styles = StyleSheet.create({
   bulletText: {
     flex: 1,
     fontSize: 9.8,
+    textAlign: "justify",
   },
   skillRow: {
     marginBottom: 3,
     fontSize: 9.8,
+    textAlign: "justify",
   },
   skillCategory: {
     fontFamily: "Helvetica-Bold",
