@@ -373,11 +373,11 @@ export async function generateAndDownloadDocx(data, lang = "id") {
     });
   }
 
-  // 9. Skills
+  // 9. Skills (Wajib)
   const validSkills = data.skills.filter(
     (s) => Boolean(s.category.trim()) || Boolean(s.skills.trim())
   );
-  if (data.config.skillsEnabled && validSkills.length > 0) {
+  if (validSkills.length > 0) {
     paragraphs.push(createSectionHeading(t.skills));
     validSkills.forEach((skill, index) => {
       const hasCategory = Boolean(skill.category.trim());

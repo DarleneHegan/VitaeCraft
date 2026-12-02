@@ -291,8 +291,8 @@ export function buildPreviewBlocks(data, lang) {
     });
   }
 
-  // 9. SKILLS
-  if (data.config.skillsEnabled && validSkills.length > 0) {
+  // 9. SKILLS (Wajib)
+  if (validSkills.length > 0) {
     validSkills.forEach((skill, idx) => {
       const isLast = idx === validSkills.length - 1;
       blocks.push({

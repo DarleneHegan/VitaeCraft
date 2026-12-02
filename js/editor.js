@@ -77,7 +77,7 @@ const SECTION_CARD_BASE =
   "bg-[var(--bg-surface)] border rounded-[22px] overflow-hidden shadow-[0_6px_20px_rgba(17,19,23,0.04)] transition-all";
 
 const SECTION_HEADER_BASE =
-  "flex items-start justify-between gap-3 bg-[var(--accent-blue)] px-4 sm:px-5 py-4";
+  "flex items-center justify-between gap-3 bg-[var(--accent-blue)] px-4 sm:px-5 py-4";
 
 const SECTION_ICON_CIRCLE =
   "w-9 h-9 rounded-full bg-white/20 text-white ring-1 ring-white/30 inline-flex items-center justify-center shrink-0";
@@ -221,20 +221,8 @@ function getSectionBorderClasses(sectionId, activeSection, showValidationErrors,
   return "border-[var(--border-hairline)]";
 }
 
-/** Menghitung tampilan & teks badge wajib (Wajib / Lengkap / Belum Lengkap) */
-function getRequiredBadgeInfo(isComplete, hasError, showValidationErrors, badges) {
-  if (showValidationErrors && hasError) {
-    return {
-      text: badges.requiredIncomplete,
-      cls: "shrink-0 px-2.5 py-1 rounded-full text-[13px] font-semibold bg-[#FF2C00] text-[#FFFFFF]",
-    };
-  }
-  if (isComplete) {
-    return {
-      text: badges.requiredComplete,
-      cls: "shrink-0 px-2.5 py-1 rounded-full text-[13px] font-semibold bg-[var(--status-green-soft)] text-[var(--status-green)]",
-    };
-  }
+/** Menghitung tampilan & teks badge wajib (selalu tetap "Wajib" / "Required") */
+function getRequiredBadgeInfo(_isComplete, _hasError, _showValidationErrors, badges) {
   return {
     text: badges.required,
     cls: "shrink-0 px-2.5 py-1 rounded-full text-[13px] font-semibold bg-[#FF2C00] text-[#FFFFFF]",
@@ -258,6 +246,9 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
   const isWorkComplete = data.workExperience.some(
     (w) => Boolean(w.company.trim()) && Boolean(w.role.trim())
   );
+  const isSkillsComplete = data.skills.some(
+    (s) => Boolean(s.category.trim()) && Boolean(s.skills.trim())
+  );
 
   const summaryWordCount = data.summary.trim()
     ? data.summary.trim().split(/\s+/).length
@@ -267,6 +258,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
   const summaryBadge = getRequiredBadgeInfo(isSummaryComplete, Boolean(errors.summary), showValidationErrors, t.badges);
   const eduBadge = getRequiredBadgeInfo(isEducationComplete, Boolean(errors.education), showValidationErrors, t.badges);
   const workBadge = getRequiredBadgeInfo(isWorkComplete, Boolean(errors.workExperience), showValidationErrors, t.badges);
+  const skillsBadge = getRequiredBadgeInfo(isSkillsComplete, Boolean(errors.skills), showValidationErrors, t.badges);
 
   container.innerHTML = `
     <div class="space-y-4">
@@ -278,8 +270,8 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
         class="${SECTION_CARD_BASE} ${getSectionBorderClasses("section-headline", activeSection, showValidationErrors, hasHeadlineError)}"
       >
         <div class="${SECTION_HEADER_BASE}">
-          <div class="flex items-start gap-3 min-w-0 flex-1">
-            <span class="${SECTION_ICON_CIRCLE} mt-0.5">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <span class="${SECTION_ICON_CIRCLE}">
               ${getSectionIcon("section-headline")}
             </span>
             <div class="min-w-0">
@@ -307,7 +299,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
               class="${INPUT_BASE} ${showValidationErrors && errors.fullName ? "border-[var(--status-red)] bg-[var(--status-red-soft)]" : ""}"
             />
             ${showValidationErrors && errors.fullName
-      ? `<p id="err-fullName" role="alert" class="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(t.warningPrefix)} ${escapeHtml(errors.fullName)}</p>`
+      ? `<p id="err-fullName" role="alert" class="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(errors.fullName)}</p>`
       : ""
     }
           </div>
@@ -329,7 +321,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                 class="${INPUT_BASE} ${showValidationErrors && errors.phone ? "border-[var(--status-red)] bg-[var(--status-red-soft)]" : ""}"
               />
               ${showValidationErrors && errors.phone
-      ? `<p id="err-phone" role="alert" class="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(t.warningPrefix)} ${escapeHtml(errors.phone)}</p>`
+      ? `<p id="err-phone" role="alert" class="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(errors.phone)}</p>`
       : ""
     }
             </div>
@@ -350,7 +342,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                 class="${INPUT_BASE} ${showValidationErrors && errors.email ? "border-[var(--status-red)] bg-[var(--status-red-soft)]" : ""}"
               />
               ${showValidationErrors && errors.email
-      ? `<p id="err-email" role="alert" class="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(t.warningPrefix)} ${escapeHtml(errors.email)}</p>`
+      ? `<p id="err-email" role="alert" class="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(errors.email)}</p>`
       : ""
     }
             </div>
@@ -393,8 +385,8 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
         class="${SECTION_CARD_BASE} ${getSectionBorderClasses("section-summary", activeSection, showValidationErrors, Boolean(errors.summary))}"
       >
         <div class="${SECTION_HEADER_BASE}">
-          <div class="flex items-start gap-3 min-w-0 flex-1">
-            <span class="${SECTION_ICON_CIRCLE} mt-0.5">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <span class="${SECTION_ICON_CIRCLE}">
               ${getSectionIcon("section-summary")}
             </span>
             <div class="min-w-0">
@@ -439,7 +431,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
           >${escapeHtml(data.summary)}</textarea>
           <p class="mt-1.5 text-xs text-[var(--text-secondary)]">${escapeHtml(t.formatting.boldHint)}</p>
           ${showValidationErrors && errors.summary
-      ? `<p id="err-summary" role="alert" class="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(t.warningPrefix)} ${escapeHtml(errors.summary)}</p>`
+      ? `<p id="err-summary" role="alert" class="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(errors.summary)}</p>`
       : ""
     }
         </div>
@@ -452,8 +444,8 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
         class="${SECTION_CARD_BASE} ${getSectionBorderClasses("section-education", activeSection, showValidationErrors, Boolean(errors.education))}"
       >
         <div class="${SECTION_HEADER_BASE}">
-          <div class="flex items-start gap-3 min-w-0 flex-1">
-            <span class="${SECTION_ICON_CIRCLE} mt-0.5">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <span class="${SECTION_ICON_CIRCLE}">
               ${getSectionIcon("section-education")}
             </span>
             <div class="min-w-0">
@@ -466,7 +458,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
 
         <div class="p-4 sm:p-5 space-y-4">
         ${showValidationErrors && errors.education
-      ? `<div role="alert" class="p-3 rounded-lg bg-[var(--status-red-soft)] border border-[var(--status-red)] text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(t.warningPrefix)} ${escapeHtml(errors.education)}</div>`
+      ? `<div role="alert" class="p-3 rounded-lg bg-[var(--status-red-soft)] border border-[var(--status-red)] text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(errors.education)}</div>`
       : ""
     }
           ${data.education
@@ -567,8 +559,8 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
         class="${SECTION_CARD_BASE} ${getSectionBorderClasses("section-work", activeSection, showValidationErrors, Boolean(errors.workExperience))}"
       >
         <div class="${SECTION_HEADER_BASE}">
-          <div class="flex items-start gap-3 min-w-0 flex-1">
-            <span class="${SECTION_ICON_CIRCLE} mt-0.5">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <span class="${SECTION_ICON_CIRCLE}">
               ${getSectionIcon("section-work")}
             </span>
             <div class="min-w-0">
@@ -581,7 +573,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
 
         <div class="p-4 sm:p-5 space-y-4">
         ${showValidationErrors && errors.workExperience
-      ? `<div role="alert" class="p-3 rounded-lg bg-[var(--status-red-soft)] border border-[var(--status-red)] text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(t.warningPrefix)} ${escapeHtml(errors.workExperience)}</div>`
+      ? `<div role="alert" class="p-3 rounded-lg bg-[var(--status-red-soft)] border border-[var(--status-red)] text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(errors.workExperience)}</div>`
       : ""
     }
           ${data.workExperience
@@ -701,13 +693,13 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
         class="${SECTION_CARD_BASE} ${getSectionBorderClasses("section-projects", activeSection, showValidationErrors, false)}"
       >
         <div class="${SECTION_HEADER_BASE}">
-          <label for="toggle-projects" class="inline-flex items-start gap-3 min-h-[44px] min-w-0 flex-1">
+          <label for="toggle-projects" class="inline-flex items-center gap-3 min-h-[44px] min-w-0 flex-1">
             <input
               id="toggle-projects"
               type="checkbox"
               ${data.config.projectsEnabled ? "checked" : ""}
               data-config-field="projectsEnabled"
-              class="w-5 h-5 rounded accent-white border border-white/50"
+              class="w-5 h-5 shrink-0 rounded accent-white border border-white/50"
             />
             <span class="${SECTION_ICON_CIRCLE}">
               ${getSectionIcon("section-projects")}
@@ -812,13 +804,13 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
         class="${SECTION_CARD_BASE} ${getSectionBorderClasses("section-organization", activeSection, showValidationErrors, false)}"
       >
         <div class="${SECTION_HEADER_BASE}">
-          <label for="toggle-organization" class="inline-flex items-start gap-3 min-h-[44px] min-w-0 flex-1">
+          <label for="toggle-organization" class="inline-flex items-center gap-3 min-h-[44px] min-w-0 flex-1">
             <input
               id="toggle-organization"
               type="checkbox"
               ${data.config.organizationEnabled ? "checked" : ""}
               data-config-field="organizationEnabled"
-              class="w-5 h-5 rounded accent-white border border-white/50"
+              class="w-5 h-5 shrink-0 rounded accent-white border border-white/50"
             />
             <span class="${SECTION_ICON_CIRCLE}">
               ${getSectionIcon("section-organization")}
@@ -941,13 +933,13 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
         class="${SECTION_CARD_BASE} ${getSectionBorderClasses("section-competition", activeSection, showValidationErrors, false)}"
       >
         <div class="${SECTION_HEADER_BASE}">
-          <label for="toggle-competition" class="inline-flex items-start gap-3 min-h-[44px] min-w-0 flex-1">
+          <label for="toggle-competition" class="inline-flex items-center gap-3 min-h-[44px] min-w-0 flex-1">
             <input
               id="toggle-competition"
               type="checkbox"
               ${data.config.competitionEnabled ? "checked" : ""}
               data-config-field="competitionEnabled"
-              class="w-5 h-5 rounded accent-white border border-white/50"
+              class="w-5 h-5 shrink-0 rounded accent-white border border-white/50"
             />
             <span class="${SECTION_ICON_CIRCLE}">
               ${getSectionIcon("section-competition")}
@@ -1025,13 +1017,13 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
         class="${SECTION_CARD_BASE} ${getSectionBorderClasses("section-certification", activeSection, showValidationErrors, false)}"
       >
         <div class="${SECTION_HEADER_BASE}">
-          <label for="toggle-certification" class="inline-flex items-start gap-3 min-h-[44px] min-w-0 flex-1">
+          <label for="toggle-certification" class="inline-flex items-center gap-3 min-h-[44px] min-w-0 flex-1">
             <input
               id="toggle-certification"
               type="checkbox"
               ${data.config.certificationEnabled ? "checked" : ""}
               data-config-field="certificationEnabled"
-              class="w-5 h-5 rounded accent-white border border-white/50"
+              class="w-5 h-5 shrink-0 rounded accent-white border border-white/50"
             />
             <span class="${SECTION_ICON_CIRCLE}">
               ${getSectionIcon("section-certification")}
@@ -1117,44 +1109,42 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
     }
       </section>
 
-      <!-- 9. SKILLS (Opsional) -->
+      <!-- 9. SKILLS (Wajib) -->
       <section
         id="section-skills"
         data-section-card="section-skills"
-        class="${SECTION_CARD_BASE} ${getSectionBorderClasses("section-skills", activeSection, showValidationErrors, false)}"
+        class="${SECTION_CARD_BASE} ${getSectionBorderClasses("section-skills", activeSection, showValidationErrors, Boolean(errors.skills))}"
       >
         <div class="${SECTION_HEADER_BASE}">
-          <label for="toggle-skills" class="inline-flex items-start gap-3 min-h-[44px] min-w-0 flex-1">
-            <input
-              id="toggle-skills"
-              type="checkbox"
-              ${data.config.skillsEnabled ? "checked" : ""}
-              data-config-field="skillsEnabled"
-              class="w-5 h-5 rounded accent-white border border-white/50"
-            />
+          <div class="flex items-center gap-3 min-w-0 flex-1">
             <span class="${SECTION_ICON_CIRCLE}">
               ${getSectionIcon("section-skills")}
             </span>
-            <div>
+            <div class="min-w-0">
               <h2 class="font-display text-base sm:text-[17px] font-bold text-white">${escapeHtml(t.skills.title)}</h2>
               <p class="text-[13px] text-white/90">
                 ${escapeHtml(t.skills.descPrefix)}${t.skills.descBold ? `<strong>${escapeHtml(t.skills.descBold)}</strong>` : ""}${escapeHtml(t.skills.descSuffix || "")}
               </p>
             </div>
-          </label>
-          <span class="${OPTIONAL_BADGE_CLS}">${escapeHtml(t.badges.optional)}</span>
+          </div>
+          <span id="badge-skills" class="${skillsBadge.cls}">${escapeHtml(skillsBadge.text)}</span>
         </div>
 
-        ${data.config.skillsEnabled
-      ? `
-            <div class="p-4 sm:p-5 space-y-3">
+        <div class="p-4 sm:p-5 space-y-3">
+        ${
+          showValidationErrors && errors.skills
+            ? `<div role="alert" class="p-3 rounded-lg bg-[var(--status-red-soft)] border border-[var(--status-red)] text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(errors.skills)}</div>`
+            : ""
+        }
               ${data.skills
         .map(
-          (skill, index) => `
-                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end p-4 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+          (skill, index) => {
+            const itemError = showValidationErrors ? errors.skillsItems?.[skill.id] : undefined;
+            return `
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start p-4 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
                     <div class="sm:col-span-4">
                       <label for="skill-cat-${skill.id}" class="block text-[13px] font-semibold text-[var(--text-primary)] mb-1">
-                        ${escapeHtml(t.skills.categoryLabel(index + 1))}
+                        ${escapeHtml(t.skills.categoryLabel(index + 1))} <span class="text-[var(--status-red)]">*</span>
                       </label>
                       <input
                         id="skill-cat-${skill.id}"
@@ -1164,12 +1154,19 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                         data-id="${skill.id}"
                         data-field="category"
                         placeholder="${escapeHtml(t.skills.categoryPlaceholder)}"
-                        class="${INPUT_BASE}"
+                        aria-required="true"
+                        aria-invalid="${Boolean(itemError?.category)}"
+                        class="${INPUT_BASE} ${itemError?.category ? "border-[var(--status-red)] bg-[var(--status-red-soft)]" : ""}"
                       />
+                      ${
+                        itemError?.category
+                          ? `<p class="mt-1 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(itemError.category)}</p>`
+                          : ""
+                      }
                     </div>
                     <div class="sm:col-span-6">
                       <label for="skill-list-${skill.id}" class="block text-[13px] font-semibold text-[var(--text-primary)] mb-1">
-                        ${escapeHtml(t.skills.listLabel)}
+                        ${escapeHtml(t.skills.listLabel)} <span class="text-[var(--status-red)]">*</span>
                       </label>
                       <input
                         id="skill-list-${skill.id}"
@@ -1179,17 +1176,25 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                         data-id="${skill.id}"
                         data-field="skills"
                         placeholder="${escapeHtml(t.skills.listPlaceholder)}"
-                        class="${INPUT_BASE}"
+                        aria-required="true"
+                        aria-invalid="${Boolean(itemError?.skills)}"
+                        class="${INPUT_BASE} ${itemError?.skills ? "border-[var(--status-red)] bg-[var(--status-red-soft)]" : ""}"
                       />
+                      ${
+                        itemError?.skills
+                          ? `<p class="mt-1 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(itemError.skills)}</p>`
+                          : ""
+                      }
                     </div>
-                    <div class="sm:col-span-2 flex justify-end">
+                    <div class="sm:col-span-2 flex justify-end sm:pt-6">
                       ${data.skills.length > 1
               ? `<button type="button" data-action="delete-item" data-list="skills" data-id="${skill.id}" aria-label="${escapeHtml(t.skills.deleteAria(index + 1))}" title="${escapeHtml(t.skills.deleteTitle)}" class="${DELETE_BTN}">${TRASH_ICON}</button>`
               : ""
             }
                     </div>
                   </div>
-                `
+                `;
+          }
         )
         .join("")}
 
@@ -1198,9 +1203,6 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                 <span>${escapeHtml(t.skills.addBtn)}</span>
               </button>
             </div>
-          `
-      : ""
-    }
       </section>
     </div>
   `;
@@ -1231,12 +1233,16 @@ export function updateEditorMeta(container, { data, lang, errors, showValidation
   const isWorkComplete = data.workExperience.some(
     (w) => Boolean(w.company.trim()) && Boolean(w.role.trim())
   );
+  const isSkillsComplete = data.skills.some(
+    (s) => Boolean(s.category.trim()) && Boolean(s.skills.trim())
+  );
 
   const badgePairs = [
     ["#badge-headline", getRequiredBadgeInfo(isHeadlineComplete, hasHeadlineError, showValidationErrors, t.badges)],
     ["#badge-summary", getRequiredBadgeInfo(isSummaryComplete, Boolean(errors.summary), showValidationErrors, t.badges)],
     ["#badge-education", getRequiredBadgeInfo(isEducationComplete, Boolean(errors.education), showValidationErrors, t.badges)],
     ["#badge-work", getRequiredBadgeInfo(isWorkComplete, Boolean(errors.workExperience), showValidationErrors, t.badges)],
+    ["#badge-skills", getRequiredBadgeInfo(isSkillsComplete, Boolean(errors.skills), showValidationErrors, t.badges)],
   ];
 
   badgePairs.forEach(([selector, info]) => {
@@ -1253,6 +1259,7 @@ export function updateEditorMeta(container, { data, lang, errors, showValidation
     "section-summary": Boolean(errors.summary),
     "section-education": Boolean(errors.education),
     "section-work": Boolean(errors.workExperience),
+    "section-skills": Boolean(errors.skills),
   };
 
   container.querySelectorAll("[data-section-card]").forEach((sectionEl) => {

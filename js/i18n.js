@@ -30,7 +30,7 @@ export const TRANSLATIONS = {
       downloadDocxDesc: "Bisa diedit di Microsoft Word",
     },
     status: {
-      validationFailedTitle: "Validasi Unduhan Gagal:",
+      validationFailedTitle: "Gagal Mengunduh:",
       validationMissingPrefix: "Mohon lengkapi",
       missingBeforeDownload:
         "Lengkapi kolom wajib berikut sebelum mengunduh",
@@ -42,7 +42,7 @@ export const TRANSLATIONS = {
         `Gagal membuat file ${format}: ${detail}`,
       downloadErrorFallback: "Terjadi kendala saat membuat file.",
       sampleLoaded:
-        "Contoh data CV berhasil dimuat ke dalam form.",
+        "Contoh sample CV berhasil dimuat ke dalam form.",
       formCleared: "Semua kolom form telah dikosongkan.",
       jumpToEmpty: "Lompat ke Kolom Kosong",
       closeStatus: "Tutup pesan status",
@@ -136,6 +136,10 @@ export const TRANSLATIONS = {
       workMinOne:
         "Minimal 1 pengalaman kerja (Nama Perusahaan & Jabatan) wajib diisi.",
       workMissing: "Minimal 1 Work Experience (Nama Perusahaan & Jabatan)",
+      skillsCategoryRequired: "Nama kategori wajib diisi.",
+      skillsListRequired: "Daftar keahlian wajib diisi.",
+      skillsMinOne: "Minimal 1 keahlian (Nama Kategori & Daftar Keahlian) wajib diisi.",
+      skillsMissing: "Minimal 1 Keahlian (Nama Kategori & Daftar Keahlian)",
     },
     editor: {
       navAriaLabel: "Navigasi cepat bagian form CV",
@@ -341,7 +345,7 @@ export const TRANSLATIONS = {
       downloadDocxDesc: "Editable in Microsoft Word",
     },
     status: {
-      validationFailedTitle: "Download Validation Failed:",
+      validationFailedTitle: "Download Failed:",
       validationMissingPrefix: "Please complete",
       missingBeforeDownload:
         "Complete the following required fields before downloading",
@@ -446,6 +450,10 @@ export const TRANSLATIONS = {
       workMinOne:
         "At least 1 work experience entry (Company & Role) is required.",
       workMissing: "At least 1 Work Experience entry (Company & Role)",
+      skillsCategoryRequired: "Category name is required.",
+      skillsListRequired: "Skill list is required.",
+      skillsMinOne: "At least 1 skills entry (Category & Skill List) is required.",
+      skillsMissing: "At least 1 Skills entry (Category & Skill List)",
     },
     editor: {
       navAriaLabel: "Quick navigation for CV form sections",

@@ -278,7 +278,7 @@ function renderStatusBanner() {
     : "bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)] border-[var(--accent-blue)]";
 
   dom.statusBanner.setAttribute("role", isError ? "alert" : "status");
-  dom.statusBanner.className = `w-full mt-2.5 rounded-full border px-5 py-2.5 text-sm font-semibold flex flex-wrap items-center justify-between gap-2 shadow-sm ${colorClasses}`;
+  dom.statusBanner.className = `w-full mt-2.5 rounded-[22px] border px-5 py-2.5 text-sm font-semibold flex flex-wrap items-center justify-between gap-2 shadow-sm ${colorClasses}`;
 
   dom.statusBanner.innerHTML = `
     <div>
@@ -291,14 +291,14 @@ function renderStatusBanner() {
     <div class="flex items-center gap-2">
       ${
         hasValidationError
-          ? `<button type="button" id="btn-jump-empty" class="min-h-[34px] px-3.5 py-1 rounded-full bg-[#12151C] text-white font-semibold">${escapeHtml(t.status.jumpToEmpty)}</button>`
+          ? `<button type="button" id="btn-jump-empty" class="inline-flex items-center justify-center min-h-[34px] w-[196px] px-3.5 py-1 rounded-full bg-[#12151C] text-white font-semibold whitespace-nowrap">${escapeHtml(t.status.jumpToEmpty)}</button>`
           : ""
       }
       <button
         type="button"
         id="btn-close-status"
         aria-label="${escapeHtml(t.status.closeStatus)}"
-        class="min-h-[34px] px-3.5 py-1 rounded-full border border-current/30 bg-white/60 text-[#111317] font-semibold"
+        class="inline-flex items-center justify-center min-h-[34px] w-[84px] px-3.5 py-1 rounded-full border border-current/30 bg-white/60 text-[#111317] font-semibold whitespace-nowrap"
       >
         ${escapeHtml(t.status.close)}
       </button>
@@ -406,6 +406,17 @@ function focusFirstInvalidField() {
     );
     if (!hasValidWork && d.workExperience[0]) {
       return focusEl(`work-company-${d.workExperience[0].id}`);
+    }
+
+    const hasValidSkills = d.skills.some(
+      (s) => Boolean(s.category.trim()) && Boolean(s.skills.trim())
+    );
+    if (!hasValidSkills && d.skills[0]) {
+      return focusEl(
+        !d.skills[0].category.trim()
+          ? `skill-cat-${d.skills[0].id}`
+          : `skill-list-${d.skills[0].id}`
+      );
     }
   }, 60);
 }

@@ -127,7 +127,7 @@ export function createEmptyCVData() {
       mergeOrganizationIntoWork: false,
       competitionEnabled: false,
       certificationEnabled: false,
-      skillsEnabled: false,
+      skillsEnabled: true,
     },
   };
 }
@@ -429,6 +429,28 @@ export function validateCVData(data, lang = "id") {
     errors.workExperience = v.workMinOne;
     errors.workItems = workItems;
     missingMessages.push(v.workMissing);
+  }
+
+  const skillsItems = {};
+  let validSkillsCount = 0;
+
+  data.skills.forEach((item) => {
+    const hasCategory = Boolean(item.category.trim());
+    const hasSkills = Boolean(item.skills.trim());
+    if (hasCategory && hasSkills) {
+      validSkillsCount += 1;
+    } else {
+      skillsItems[item.id] = {
+        category: !hasCategory ? v.skillsCategoryRequired : undefined,
+        skills: !hasSkills ? v.skillsListRequired : undefined,
+      };
+    }
+  });
+
+  if (validSkillsCount === 0) {
+    errors.skills = v.skillsMinOne;
+    errors.skillsItems = skillsItems;
+    missingMessages.push(v.skillsMissing);
   }
 
   return {
