@@ -151,6 +151,20 @@ function renderPeriodFields({ listName, itemId, idPrefix, startDate, endDate, is
   `;
 }
 
+/** Callout tips singkat cara menebalkan teks (tombol B atau Ctrl+B) */
+function renderBoldTip(formatting, extraClass = "") {
+  return `
+    <div class="${extraClass} inline-flex flex-wrap items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent-blue-soft)]/70 border border-[var(--accent-blue)]/20 text-xs text-[var(--text-primary)]">
+      <span class="font-bold text-[var(--accent-blue)]">${escapeHtml(formatting.boldTipPrefix)}</span>
+      <span>${escapeHtml(formatting.boldTipBeforeB)}</span>
+      <kbd class="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-control)] text-[11px] font-extrabold shadow-2xs">B</kbd>
+      <span>${escapeHtml(formatting.boldTipBetween)}</span>
+      <kbd class="inline-flex items-center justify-center h-5 px-1.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-control)] text-[11px] font-bold shadow-2xs">Ctrl+B</kbd>
+      <span>${escapeHtml(formatting.boldTipAfterCtrl)}</span>
+    </div>
+  `;
+}
+
 /** Template satu baris input bullet point lengkap dengan tombol Bold (B) dan Hapus */
 function renderBulletRow({
   id,
@@ -246,10 +260,6 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
   const isSkillsComplete = data.skills.some(
     (s) => Boolean(s.category.trim()) && Boolean(s.skills.trim())
   );
-
-  const summaryWordCount = data.summary.trim()
-    ? data.summary.trim().split(/\s+/).length
-    : 0;
 
   const headlineBadge = getRequiredBadgeInfo(isHeadlineComplete, hasHeadlineError, showValidationErrors, t.badges);
   const summaryBadge = getRequiredBadgeInfo(isSummaryComplete, Boolean(errors.summary), showValidationErrors, t.badges);
@@ -409,9 +419,6 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
               >
                 B
               </button>
-              <span id="summary-word-count" class="text-[13px] text-[var(--text-secondary)]">
-                ${escapeHtml(t.summary.wordCount(summaryWordCount))}
-              </span>
             </div>
           </div>
           <textarea
@@ -425,7 +432,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
             ${showValidationErrors && errors.summary ? 'aria-describedby="err-summary"' : ""}
             class="${INPUT_BASE} py-2.5 ${showValidationErrors && errors.summary ? "border-[var(--status-red)] bg-[var(--status-red-soft)]" : ""}"
           >${escapeHtml(data.summary)}</textarea>
-          <p class="mt-1.5 text-xs text-[var(--text-secondary)]">${escapeHtml(t.formatting.boldHint)}</p>
+          ${renderBoldTip(t.formatting, "mt-2")}
           ${showValidationErrors && errors.summary
       ? `<p id="err-summary" role="alert" class="mt-1.5 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(errors.summary)}</p>`
       : ""
@@ -670,6 +677,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
             ${PLUS_ICON}
             <span>${escapeHtml(t.work.addBtn)}</span>
           </button>
+          <div>${renderBoldTip(t.formatting)}</div>
         </div>
         `
       : ""
@@ -781,6 +789,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                 ${PLUS_ICON}
                 <span>${escapeHtml(t.projects.addBtn)}</span>
               </button>
+              <div>${renderBoldTip(t.formatting)}</div>
             </div>
           `
       : ""
@@ -910,6 +919,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                 ${PLUS_ICON}
                 <span>${escapeHtml(t.organization.addBtn)}</span>
               </button>
+              <div>${renderBoldTip(t.formatting)}</div>
             </div>
           `
       : ""
@@ -1205,14 +1215,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
 export function updateEditorMeta(container, { data, lang, errors, showValidationErrors, activeSection }) {
   const t = TRANSLATIONS[lang].editor;
 
-  // 1. Update jumlah kata di Summary
-  const wordCountEl = container.querySelector("#summary-word-count");
-  if (wordCountEl) {
-    const count = data.summary.trim() ? data.summary.trim().split(/\s+/).length : 0;
-    wordCountEl.textContent = t.summary.wordCount(count);
-  }
-
-  // 2. Update 3 badge status wajib (Headline, Summary, Education, Skills)
+  // 1. Update badge status wajib (Headline, Summary, Education, Skills)
   const isHeadlineComplete =
     Boolean(data.headline.fullName.trim()) &&
     Boolean(data.headline.phone.trim()) &&

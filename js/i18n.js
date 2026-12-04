@@ -193,16 +193,18 @@ export const TRANSLATIONS = {
       },
       summary: {
         title: "Ringkasan Profil",
-        desc: "Ringkasan profil profesional wajib diisi dalam satu paragraf padat.",
+        desc: "Ringkasan profil profesional wajib diisi dalam satu paragraf.",
         label: "Ringkasan Profil Profesional",
-        wordCount: (count) => `${count} kata (disarankan 30-70 kata)`,
         placeholder:
           "Tuliskan latar belakang pendidikan atau bidang keahlian utama, fokus peran yang dilamar, serta perangkat atau metode yang Anda kuasai...",
       },
       formatting: {
-        boldTitle: "Tebalkan teks (Ctrl+B) atau pakai **teks**",
+        boldTitle: "Tebalkan teks (Ctrl+B) atau klik tombol B",
         boldAria: "Tebalkan teks terpilih",
-        boldHint: "Tips: Blok teks lalu tekan Ctrl+B atau pakai **teks**",
+        boldTipPrefix: "Tips:",
+        boldTipBeforeB: "Blok teks yang ingin ditebalkan, lalu klik tombol",
+        boldTipBetween: "atau tekan",
+        boldTipAfterCtrl: "untuk menebalkan",
       },
       education: {
         title: "Pendidikan",
@@ -514,16 +516,18 @@ export const TRANSLATIONS = {
       },
       summary: {
         title: "Summary",
-        desc: "A concise one-paragraph professional profile summary is required.",
+        desc: "A one paragraph professional profile summary is required.",
         label: "Professional Profile Summary",
-        wordCount: (count) => `${count} words (recommended 30-70 words)`,
         placeholder:
           "Describe your educational background or core expertise, target role focus, and key tools or methodologies you master...",
       },
       formatting: {
-        boldTitle: "Bold text (Ctrl+B) or use **text**",
+        boldTitle: "Bold text (Ctrl+B) or click B",
         boldAria: "Bold selected text",
-        boldHint: "Tip: Select text and press Ctrl+B or wrap with **text**",
+        boldTipPrefix: "Tip:",
+        boldTipBeforeB: "Highlight text, then click",
+        boldTipBetween: "or press",
+        boldTipAfterCtrl: "to make it bold",
       },
       education: {
         title: "Education",
@@ -556,7 +560,7 @@ export const TRANSLATIONS = {
           `Responsibility or measurable impact #${bIndex}...`,
         deleteBulletAria: (bIndex) => `Delete responsibility bullet #${bIndex}`,
         deleteBulletTitle: "Delete this bullet",
-        addBulletBtn: "Add Bullet Point",
+        addBulletBtn: "Add Point",
         addBtn: "Add Work Experience",
       },
       projects: {
@@ -574,7 +578,7 @@ export const TRANSLATIONS = {
           `Technical description or project outcome #${bIndex}...`,
         deleteBulletAria: (bIndex) => `Delete project bullet #${bIndex}`,
         deleteBulletTitle: "Delete this bullet",
-        addBulletBtn: "Add Project Bullet",
+        addBulletBtn: "Add Point",
         addBtn: "Add Project",
         disabledMsg:
           "Projects section is disabled. Check the box above to include your project list in the CV.",
@@ -598,7 +602,7 @@ export const TRANSLATIONS = {
           `Organization contribution bullet #${bIndex}...`,
         deleteBulletAria: (bIndex) => `Delete organization bullet #${bIndex}`,
         deleteBulletTitle: "Delete this bullet",
-        addBulletBtn: "Add Organization Bullet",
+        addBulletBtn: "Add Point",
         addBtn: "Add Organization Experience",
         disabledMsg:
           "Organization Experience section is disabled. Check the box above to include organization history.",
