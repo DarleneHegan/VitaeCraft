@@ -19,6 +19,7 @@ export const TRANSLATIONS = {
       darkMode: "Mode Gelap",
       languageLabel: "Pilih bahasa aplikasi",
       loadSample: "Muat Contoh CV",
+      importCv: "Import CV",
       resetForm: "Kosongkan Form",
       downloadCv: "Download CV",
       generatingPdf: "Menyusun PDF...",
@@ -43,6 +44,12 @@ export const TRANSLATIONS = {
       downloadErrorFallback: "Terjadi kendala saat membuat file.",
       sampleLoaded:
         "Contoh sample CV berhasil dimuat ke dalam form.",
+      importSuccess: (name) =>
+        `CV "${name}" berhasil diimpor ke dalam editor & pratinjau.`,
+      importInvalidFormat:
+        "File ditolak: Format tidak sesuai. Hanya CV (.pdf / .docx) yang dibuat dari VitaeCraft yang dapat diimpor.",
+      importReadError:
+        "Gagal membaca file CV. Pastikan koneksi internet aktif saat mengimpor file Word (.docx).",
       formCleared: "Semua kolom form telah dikosongkan.",
       jumpToEmpty: "Lompat ke Kolom Kosong",
       closeStatus: "Tutup pesan status",
@@ -334,6 +341,7 @@ export const TRANSLATIONS = {
       darkMode: "Dark Mode",
       languageLabel: "Select application language",
       loadSample: "Load Sample CV",
+      importCv: "Import CV",
       resetForm: "Clear Form",
       downloadCv: "Download CV",
       generatingPdf: "Generating PDF...",
@@ -358,6 +366,12 @@ export const TRANSLATIONS = {
       downloadErrorFallback: "An error occurred while generating the file.",
       sampleLoaded:
         "Sample CV data has been loaded into the form.",
+      importSuccess: (name) =>
+        `CV "${name}" has been imported into the editor & preview.`,
+      importInvalidFormat:
+        "File rejected: Invalid format. Only CVs (.pdf / .docx) created with VitaeCraft can be imported.",
+      importReadError:
+        "Failed to read CV file. Please ensure an internet connection is available when importing Word (.docx) files.",
       formCleared: "All form fields have been cleared.",
       jumpToEmpty: "Jump to Empty Field",
       closeStatus: "Close status message",

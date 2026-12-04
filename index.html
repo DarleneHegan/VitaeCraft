@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   =============================================================================
-  VitaeGo — Versi Native (HTML + Tailwind CSS + Vanilla JavaScript)
+  VitaeCraft — Versi Native (HTML + Tailwind CSS + Vanilla JavaScript)
   =============================================================================
   File ini adalah titik masuk utama (entry point) aplikasi web.
   Di versi native ini, kita tidak memerlukan Next.js, React, atau npm build:
@@ -19,7 +19,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VitaeGo</title>
+  <title>VitaeCraft</title>
 
   <!-- 1. Google Fonts: Outfit (untuk judul/display) & DM Sans (untuk teks body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -89,16 +89,12 @@
       <div
         class="w-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[28px] sm:rounded-full px-4 sm:px-6 py-2.5 shadow-[0_8px_24px_rgba(17,19,23,0.05)] flex flex-wrap items-center justify-between gap-3">
 
-        <!-- Brand Title & Logo VitaeGo -->
+        <!-- Brand Title & Logo VitaeCraft -->
         <div class="flex items-center gap-3">
-          <img
-            src="./assets/vitaego-logo.png"
-            alt="Logo VitaeGo"
-            class="w-10 h-10 object-contain shrink-0"
-          />
+          <img src="./assets/vitaecraft-logo.png" alt="Logo VitaeCraft" class="w-10 h-10 object-contain shrink-0" />
           <div>
             <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              VitaeGo
+              VitaeCraft
             </h1>
           </div>
         </div>
@@ -137,23 +133,32 @@
             </button>
           </div>
 
-          <!--
-            From Uiverse.io by JustCode14 - https://uiverse.io/JustCode14/red-dingo-61
-            MIT License, Copyright (c) JustCode14
-          -->
-          <label class="theme-switch" title="Ubah tampilan editor ke mode gelap">
-            <input id="btn-theme-toggle" type="checkbox" checked aria-label="Ubah tampilan editor ke mode gelap" />
-            <span class="theme-switch__slider">
-              <span class="theme-switch__star theme-switch__star--1" aria-hidden="true"></span>
-              <span class="theme-switch__star theme-switch__star--2" aria-hidden="true"></span>
-              <span class="theme-switch__star theme-switch__star--3" aria-hidden="true"></span>
-              <svg viewBox="0 0 16 16" class="theme-switch__cloud" aria-hidden="true">
-                <path transform="matrix(.77976 0 0 .78395-299.99-418.63)" fill="#fff"
-                  d="m391.84 540.91c-.421-.329-.949-.524-1.523-.524-1.351 0-2.451 1.084-2.485 2.435-1.395.526-2.388 1.88-2.388 3.466 0 1.874 1.385 3.423 3.182 3.667v.034h12.73v-.006c1.775-.104 3.182-1.584 3.182-3.395 0-1.747-1.309-3.186-2.994-3.379.007-.106.011-.214.011-.322 0-2.707-2.271-4.901-5.072-4.901-2.073 0-3.856 1.202-4.643 2.925">
-                </path>
-              </svg>
-            </span>
-          </label>
+          <!-- Tombol Pengalih Tema (Light / Dark Mode) -->
+          <button id="btn-theme-toggle" type="button"
+            aria-label="Ubah tampilan editor ke mode gelap"
+            title="Ubah tampilan editor ke mode gelap"
+            aria-pressed="false"
+            class="inline-flex items-center justify-center w-[42px] h-[42px] rounded-full bg-[var(--bg-input)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-control)] transition-colors shrink-0">
+            <!-- Ikon Lampu Menyala (Light Mode) -->
+            <svg id="icon-bulb-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" class="text-amber-500" aria-hidden="true">
+              <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" fill="currentColor" fill-opacity="0.2" />
+              <path d="M9 18h6" />
+              <path d="M10 22h4" />
+              <path d="M12 2v1" />
+              <path d="m4.93 4.93.7.7" />
+              <path d="M2 12h1" />
+              <path d="m19.07 4.93-.7.7" />
+              <path d="M21 12h1" />
+            </svg>
+            <!-- Ikon Lampu Mati (Dark Mode) -->
+            <svg id="icon-bulb-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" class="hidden text-[var(--text-secondary)]" aria-hidden="true">
+              <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+              <path d="M9 18h6" />
+              <path d="M10 22h4" />
+            </svg>
+          </button>
 
           <!-- Tombol Muat Contoh CV (lebar tetap agar shape sama di ID & EN) -->
           <button id="btn-load-sample" type="button"
@@ -166,6 +171,19 @@
               <line x1="9" y1="15" x2="15" y2="15" />
             </svg>
             <span id="label-load-sample">Muat Contoh CV</span>
+          </button>
+
+          <!-- Tombol Import CV VitaeCraft (sebelah Muat Contoh CV, lebar tetap di ID & EN) -->
+          <input id="input-import-cv" type="file" accept=".pdf,.docx" class="hidden" />
+          <button id="btn-import-cv" type="button"
+            class="inline-flex items-center justify-center gap-2 min-h-[42px] w-[140px] px-4 py-2 rounded-full bg-[var(--bg-input)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] border border-[var(--border-control)] text-sm font-semibold whitespace-nowrap transition-colors">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span id="label-import-cv">Import CV</span>
           </button>
 
           <!-- Tombol Kosongkan Form (lebar tetap agar shape sama di ID & EN) -->
@@ -205,12 +223,7 @@
               class="hidden absolute right-0 mt-2.5 w-64 rounded-[24px] bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-2 shadow-2xl z-50 space-y-1.5">
               <button id="btn-download-pdf" type="button" role="menuitem"
                 class="w-full flex items-center gap-3 p-2.5 rounded-2xl hover:bg-[var(--bg-subtle)] text-left transition-colors group">
-                <img
-                  src="./assets/pdf-logo.svg"
-                  alt=""
-                  aria-hidden="true"
-                  class="w-8 h-8 object-contain shrink-0"
-                />
+                <img src="./assets/pdf-logo.svg" alt="" aria-hidden="true" class="w-8 h-8 object-contain shrink-0" />
                 <div class="min-w-0 flex-1">
                   <span id="label-pdf-title" class="block font-display text-sm font-bold text-[var(--text-primary)]">
                     Download PDF (.pdf)
@@ -220,12 +233,7 @@
 
               <button id="btn-download-docx" type="button" role="menuitem"
                 class="w-full flex items-center gap-3 p-2.5 rounded-2xl hover:bg-[var(--bg-subtle)] text-left transition-colors group">
-                <img
-                  src="./assets/word-logo.svg"
-                  alt=""
-                  aria-hidden="true"
-                  class="w-8 h-8 object-contain shrink-0"
-                />
+                <img src="./assets/word-logo.svg" alt="" aria-hidden="true" class="w-8 h-8 object-contain shrink-0" />
                 <div class="min-w-0 flex-1">
                   <span id="label-docx-title" class="block font-display text-sm font-bold text-[var(--text-primary)]">
                     Download Word (.docx)
@@ -291,12 +299,11 @@
          FOOTER
     ======================================================================= -->
     <footer
-      class="shrink-0 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] py-3 px-4 sm:px-6 text-sm font-medium text-[var(--text-secondary)] no-print">
+      class="shrink-0 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] py-1.5 px-4 sm:px-6 text-[11px] font-medium text-[var(--text-secondary)] no-print">
       <div class="w-full flex items-center justify-center">
         <p class="inline-flex items-center gap-1.5">
-          <span>Author:</span>
-          <span class="font-semibold text-[var(--text-primary)]">
-            Darlene Hegan Prawira
+          <span class="opacity-65 blur-[0.35px]">
+            © 2026 by Alen. All rights reserved.
           </span>
         </p>
       </div>

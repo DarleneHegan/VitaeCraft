@@ -18,6 +18,7 @@ import {
   getFormattedFileName,
 } from "./defaultCv.js";
 import { parseBoldSegments } from "./textFormat.js";
+import { encodeVitaeCraftPayload } from "./importCv.js";
 
 const RIGHT_TAB_POS = 10226;
 const FONT_FAMILY = "Calibri";
@@ -410,6 +411,9 @@ export async function generateAndDownloadDocx(data, lang = "id") {
   }
 
   const doc = new Document({
+    creator: "VitaeCraft",
+    title: getFormattedFileName(data.headline.fullName, "docx", lang),
+    description: encodeVitaeCraftPayload(data),
     sections: [
       {
         properties: {

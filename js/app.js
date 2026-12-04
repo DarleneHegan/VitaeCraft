@@ -5,11 +5,13 @@
  * File ini menggantikan `src/app/page.tsx` di Next.js.
  *
  * Alur kerja aplikasi Vanilla JS yang bersih:
- * 1. Semua data tersimpan di satu objek `state` terpusat.
- * 2. Saat halaman pertama kali dibuka (`init()`), kita muat draf dari
- *    `sessionStorage` serta tema & bahasa dari `localStorage`.
+ * 1. Semua data CV tersimpan di memori (`state.cvData`) dan otomatis bersih
+ *    saat halaman di-refresh agar aman dipakai bergantian di perangkat mana pun.
+ *    Hanya preferensi tema & bahasa yang disimpan di `localStorage`.
+ * 2. Jika ada perubahan yang belum di-reset (selain kondisi kosong atau sampel
+ *    yang belum diubah), browser akan memunculkan konfirmasi sebelum menutup/refresh.
  * 3. Setiap interaksi pengguna (mengetik, klik tombol, ganti bahasa/tema)
- *    akan memperbarui `state`, menyimpan ke storage, lalu memperbarui DOM.
+ *    akan memperbarui `state` lalu memperbarui DOM.
  */
 
 import { TRANSLATIONS } from "./i18n.js";
@@ -47,6 +49,17 @@ const state = {
   isDownloadMenuOpen: false,
 };
 
+// Snapshot baseline untuk mendeteksi apakah user sudah mengubah isi CV
+let baselineCvSnapshot = JSON.stringify(state.cvData);
+
+function hasUnsavedChanges() {
+  return JSON.stringify(state.cvData) !== baselineCvSnapshot;
+}
+
+function resetBaselineSnapshot() {
+  baselineCvSnapshot = JSON.stringify(state.cvData);
+}
+
 // Referensi elemen-elemen utama di index.html
 const dom = {
   langSwitcher: document.getElementById("lang-switcher"),
@@ -54,8 +67,13 @@ const dom = {
   btnLangId: document.getElementById("btn-lang-id"),
   btnLangEn: document.getElementById("btn-lang-en"),
   btnThemeToggle: document.getElementById("btn-theme-toggle"),
+  iconBulbOn: document.getElementById("icon-bulb-on"),
+  iconBulbOff: document.getElementById("icon-bulb-off"),
   btnLoadSample: document.getElementById("btn-load-sample"),
   labelLoadSample: document.getElementById("label-load-sample"),
+  inputImportCv: document.getElementById("input-import-cv"),
+  btnImportCv: document.getElementById("btn-import-cv"),
+  labelImportCv: document.getElementById("label-import-cv"),
   btnResetForm: document.getElementById("btn-reset-form"),
   labelResetForm: document.getElementById("label-reset-form"),
   downloadMenuWrapper: document.getElementById("download-menu-wrapper"),
@@ -94,55 +112,14 @@ const previewController = createPreviewController(dom.panelPreview, {
 });
 
 // ============================================================================
-// 2. PENYIMPANAN BROWSER (sessionStorage & localStorage)
+// 2. PENYIMPANAN PREFERENSI (localStorage untuk Tema & Bahasa)
 // ============================================================================
 
 function loadSavedState() {
   try {
+    // Pastikan tidak ada sisa draf CV lama di storage agar setiap refresh bersih
     window.localStorage.removeItem(STORAGE_KEY);
-    const savedDraft = window.sessionStorage.getItem(STORAGE_KEY);
-    if (savedDraft) {
-      const parsed = JSON.parse(savedDraft);
-      if (parsed && parsed.headline && parsed.config) {
-        const empty = createEmptyCVData();
-        state.cvData = {
-          ...empty,
-          ...parsed,
-          education: (parsed.education || empty.education).map((e) => ({
-            ...e,
-            startDate: e.startDate ?? "",
-            endDate: e.endDate ?? "",
-            isCurrent: Boolean(e.isCurrent),
-            relevantCoursework: e.relevantCoursework ?? "",
-          })),
-          workExperience: (parsed.workExperience || empty.workExperience).map((w) => ({
-            ...w,
-            startDate: w.startDate ?? "",
-            endDate: w.endDate ?? "",
-            isCurrent: Boolean(w.isCurrent),
-          })),
-          projects: (parsed.projects || empty.projects).map((p) => ({
-            ...p,
-            startDate: p.startDate ?? "",
-            endDate: p.endDate ?? "",
-            isCurrent: Boolean(p.isCurrent),
-          })),
-          organizationExperience: (
-            parsed.organizationExperience || empty.organizationExperience
-          ).map((o) => ({
-            ...o,
-            startDate: o.startDate ?? "",
-            endDate: o.endDate ?? "",
-            isCurrent: Boolean(o.isCurrent),
-          })),
-          certifications: (parsed.certifications || empty.certifications).map((c) => ({
-            ...c,
-            issuer: c.issuer ?? "",
-            name: c.name ?? "",
-          })),
-        };
-      }
-    }
+    window.sessionStorage.removeItem(STORAGE_KEY);
 
     const savedTheme = window.localStorage.getItem(THEME_KEY);
     if (savedTheme === "dark") {
@@ -160,14 +137,6 @@ function loadSavedState() {
   }
 }
 
-function saveDraftToSession() {
-  try {
-    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state.cvData));
-  } catch {
-    // Abaikan jika kuota penuh
-  }
-}
-
 // ============================================================================
 // 3. FUNGSI RENDER UI (Navbar, Banner Status, Tab Mobile, Modal)
 // ============================================================================
@@ -181,27 +150,28 @@ function renderChrome() {
   dom.langPill.classList.toggle("translate-x-0", state.lang === "id");
 
   dom.btnLangId.setAttribute("aria-pressed", String(state.lang === "id"));
-  dom.btnLangId.className = `relative z-10 inline-flex items-center justify-center gap-1.5 w-14 min-h-[32px] rounded-full text-sm font-bold transition-colors ${
-    state.lang === "id"
+  dom.btnLangId.className = `relative z-10 inline-flex items-center justify-center gap-1.5 w-14 min-h-[32px] rounded-full text-sm font-bold transition-colors ${state.lang === "id"
       ? "text-white"
       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-  }`;
+    }`;
 
   dom.btnLangEn.setAttribute("aria-pressed", String(state.lang === "en"));
-  dom.btnLangEn.className = `relative z-10 inline-flex items-center justify-center gap-1.5 w-14 min-h-[32px] rounded-full text-sm font-bold transition-colors ${
-    state.lang === "en"
+  dom.btnLangEn.className = `relative z-10 inline-flex items-center justify-center gap-1.5 w-14 min-h-[32px] rounded-full text-sm font-bold transition-colors ${state.lang === "en"
       ? "text-white"
       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-  }`;
+    }`;
 
-  // Tombol Dark / Light Mode (checked = Light Mode, unchecked = Dark Mode)
+  // Tombol Dark / Light Mode (ikon lampu menyala saat Light Mode, mati saat Dark Mode)
   const themeAria = state.isDarkMode ? t.header.switchToLight : t.header.switchToDark;
-  dom.btnThemeToggle.checked = !state.isDarkMode;
   dom.btnThemeToggle.setAttribute("aria-label", themeAria);
-  dom.btnThemeToggle.parentElement?.setAttribute("title", themeAria);
+  dom.btnThemeToggle.setAttribute("title", themeAria);
+  dom.btnThemeToggle.setAttribute("aria-pressed", String(state.isDarkMode));
+  dom.iconBulbOn?.classList.toggle("hidden", state.isDarkMode);
+  dom.iconBulbOff?.classList.toggle("hidden", !state.isDarkMode);
 
   // Tombol Aksi & Dropdown Download
   dom.labelLoadSample.textContent = t.header.loadSample;
+  dom.labelImportCv.textContent = t.header.importCv;
   dom.labelResetForm.textContent = t.header.resetForm;
 
   const isLoading =
@@ -213,8 +183,8 @@ function renderChrome() {
     state.exportStatus.type === "loading-pdf"
       ? t.header.generatingPdf
       : state.exportStatus.type === "loading-docx"
-      ? t.header.generatingDocx
-      : t.header.downloadCv;
+        ? t.header.generatingDocx
+        : t.header.downloadCv;
   dom.downloadChevron.classList.toggle("rotate-180", state.isDownloadMenuOpen);
   dom.downloadMenu.classList.toggle("hidden", !state.isDownloadMenuOpen);
   dom.downloadMenu.setAttribute("aria-label", t.header.downloadMenuLabel);
@@ -228,24 +198,20 @@ function renderChrome() {
   dom.btnTabEditor.setAttribute("aria-selected", String(state.activeMobileTab === "editor"));
   dom.btnTabPreview.setAttribute("aria-selected", String(state.activeMobileTab === "preview"));
 
-  dom.btnTabEditor.className = `flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-sm font-bold transition-colors ${
-    state.activeMobileTab === "editor"
+  dom.btnTabEditor.className = `flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-sm font-bold transition-colors ${state.activeMobileTab === "editor"
       ? "bg-[var(--accent-lime)] text-[var(--accent-on-primary)]"
       : "bg-transparent text-white/80 hover:text-white"
-  }`;
-  dom.btnTabPreview.className = `flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-sm font-bold transition-colors ${
-    state.activeMobileTab === "preview"
+    }`;
+  dom.btnTabPreview.className = `flex-1 inline-flex items-center justify-center gap-2 min-h-[42px] py-2 px-4 rounded-full text-sm font-bold transition-colors ${state.activeMobileTab === "preview"
       ? "bg-[var(--accent-lime)] text-[var(--accent-on-primary)]"
       : "bg-transparent text-white/80 hover:text-white"
-  }`;
+    }`;
 
   // Tampilkan / sembunyikan panel kiri & kanan pada layar Mobile (< 1024px)
-  dom.panelEditor.className = `lg:col-span-6 lg:h-full lg:overflow-y-auto lg:pr-2 no-print ${
-    state.activeMobileTab === "preview" ? "hidden lg:block" : "block"
-  }`;
-  dom.panelPreview.className = `lg:col-span-6 lg:h-full lg:overflow-hidden ${
-    state.activeMobileTab === "editor" ? "hidden lg:flex lg:flex-col" : "flex flex-col"
-  }`;
+  dom.panelEditor.className = `lg:col-span-6 lg:h-full lg:overflow-y-auto lg:pr-2 no-print ${state.activeMobileTab === "preview" ? "hidden lg:block" : "block"
+    }`;
+  dom.panelPreview.className = `lg:col-span-6 lg:h-full lg:overflow-hidden ${state.activeMobileTab === "editor" ? "hidden lg:flex lg:flex-col" : "flex flex-col"
+    }`;
 
   // Modal Reset
   dom.modalResetTitle.textContent = t.resetModal.title;
@@ -274,26 +240,24 @@ function renderStatusBanner() {
   const colorClasses = isError
     ? "bg-[var(--status-red-soft)] text-[var(--status-red)] border-[var(--status-red)]"
     : isSuccess
-    ? "bg-[var(--status-green-soft)] text-[var(--status-green)] border-[var(--status-green)]/30"
-    : "bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)] border-[var(--accent-blue)]";
+      ? "bg-[var(--status-green-soft)] text-[var(--status-green)] border-[var(--status-green)]/30"
+      : "bg-[var(--accent-blue-soft)] text-[var(--accent-blue-text)] border-[var(--accent-blue)]";
 
   dom.statusBanner.setAttribute("role", isError ? "alert" : "status");
   dom.statusBanner.className = `w-full mt-2.5 rounded-[22px] border px-5 py-2.5 text-sm font-semibold flex flex-wrap items-center justify-between gap-2 shadow-sm ${colorClasses}`;
 
   dom.statusBanner.innerHTML = `
     <div>
-      ${
-        hasValidationError
-          ? `<span><strong>${escapeHtml(t.status.validationFailedTitle)}</strong> ${escapeHtml(t.status.validationMissingPrefix)} ${escapeHtml(validation.missingMessages.join(", "))}.</span>`
-          : `<span>${escapeHtml(state.exportStatus.message)}</span>`
-      }
+      ${hasValidationError
+      ? `<span><strong>${escapeHtml(t.status.validationFailedTitle)}</strong> ${escapeHtml(t.status.validationMissingPrefix)} ${escapeHtml(validation.missingMessages.join(", "))}.</span>`
+      : `<span>${escapeHtml(state.exportStatus.message)}</span>`
+    }
     </div>
     <div class="flex items-center gap-2">
-      ${
-        hasValidationError
-          ? `<button type="button" id="btn-jump-empty" class="inline-flex items-center justify-center min-h-[34px] w-[196px] px-3.5 py-1 rounded-full bg-[#12151C] text-white font-semibold whitespace-nowrap">${escapeHtml(t.status.jumpToEmpty)}</button>`
-          : ""
-      }
+      ${hasValidationError
+      ? `<button type="button" id="btn-jump-empty" class="inline-flex items-center justify-center min-h-[34px] w-[196px] px-3.5 py-1 rounded-full bg-[#12151C] text-white font-semibold whitespace-nowrap">${escapeHtml(t.status.jumpToEmpty)}</button>`
+      : ""
+    }
       <button
         type="button"
         id="btn-close-status"
@@ -360,7 +324,7 @@ function handleLoadSample() {
   state.cvData = getSampleCVData(state.lang);
   state.showValidationErrors = false;
   state.exportStatus = { type: "success", message: t.status.sampleLoaded };
-  saveDraftToSession();
+  resetBaselineSnapshot();
   renderAll();
 }
 
@@ -370,6 +334,7 @@ function handleConfirmReset() {
   state.showValidationErrors = false;
   state.isResetModalOpen = false;
   state.exportStatus = { type: "idle", message: t.status.formCleared };
+  resetBaselineSnapshot();
   try {
     window.sessionStorage.removeItem(STORAGE_KEY);
     window.localStorage.removeItem(STORAGE_KEY);
@@ -475,11 +440,41 @@ function bindGlobalEvents() {
   dom.btnLangId.addEventListener("click", () => handleLanguageChange("id"));
   dom.btnLangEn.addEventListener("click", () => handleLanguageChange("en"));
 
-  // Dark / Light Mode (event `change` pada checkbox switch)
-  dom.btnThemeToggle.addEventListener("change", handleToggleTheme);
+  // Dark / Light Mode (klik tombol lampu)
+  dom.btnThemeToggle.addEventListener("click", handleToggleTheme);
 
-  // Muat Contoh CV & Kosongkan Form
+  // Muat Contoh CV, Import CV & Kosongkan Form
   dom.btnLoadSample.addEventListener("click", handleLoadSample);
+  dom.btnImportCv.addEventListener("click", () => {
+    dom.inputImportCv.value = "";
+    dom.inputImportCv.click();
+  });
+  dom.inputImportCv.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const t = TRANSLATIONS[state.lang];
+    try {
+      const { importCvFromFile } = await import("./importCv.js");
+      const importedData = await importCvFromFile(file);
+      state.cvData = importedData;
+      state.showValidationErrors = false;
+      state.exportStatus = {
+        type: "success",
+        message: t.status.importSuccess(file.name),
+      };
+      renderAll();
+    } catch (err) {
+      const errCode = err instanceof Error ? err.message : "INVALID_FORMAT";
+      state.exportStatus = {
+        type: "error",
+        message:
+          errCode === "READ_ERROR"
+            ? t.status.importReadError
+            : t.status.importInvalidFormat,
+      };
+      renderChrome();
+    }
+  });
   dom.btnResetForm.addEventListener("click", () => {
     state.isResetModalOpen = true;
     renderChrome();
@@ -552,12 +547,18 @@ function bindGlobalEvents() {
     }
   });
 
+  // Peringatan sebelum menutup tab, refresh, menutup browser, atau mematikan perangkat
+  window.addEventListener("beforeunload", (e) => {
+    if (!hasUnsavedChanges()) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
+
   // Pasang event listener Editor (Form Kiri)
   bindEditorEvents(dom.panelEditor, {
     getState: () => state,
     // Saat user mengetik: update ringan agar fokus kursor tidak hilang
     onTypingUpdate: () => {
-      saveDraftToSession();
       const validation = validateCVData(state.cvData, state.lang);
       updateEditorMeta(dom.panelEditor, {
         data: state.cvData,
@@ -571,7 +572,6 @@ function bindGlobalEvents() {
     },
     // Saat struktur form berubah (tambah/hapus item, toggle section): render ulang
     onStructuralUpdate: () => {
-      saveDraftToSession();
       renderAll();
     },
     // Saat user berpindah fokus ke section lain

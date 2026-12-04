@@ -23,6 +23,7 @@ import {
 } from "./defaultCv.js";
 import { parseBoldSegments } from "./textFormat.js";
 import { buildPreviewBlocks } from "./preview.js";
+import { encodeVitaeCraftPayload } from "./importCv.js";
 
 /**
  * Fallback cetak bawaan browser jika jsPDF gagal dimuat (misalnya sedang offline).
@@ -182,11 +183,14 @@ export async function generateAndDownloadPdf(data, lang = "id") {
     drawRichParagraph(text.trim(), marginX + 16, contentWidth - 16, 9.8, 13.5);
   };
 
-  // Set metadata file PDF
+  // Set metadata file PDF (menyertakan payload VitaeCraft untuk fitur Import CV)
   const fileName = getFormattedFileName(data.headline.fullName, "pdf", lang);
   doc.setProperties({
     title: fileName,
     author: data.headline.fullName.trim() || t.candidateFallback,
+    creator: "VitaeCraft",
+    subject: "VitaeCraft ATS CV",
+    keywords: encodeVitaeCraftPayload(data),
   });
 
   // 1. Headline & Kontak (Rata Tengah)
