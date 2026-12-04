@@ -238,9 +238,9 @@ export function parseVitaeCraftLinesStrict(rawLines) {
     }
   });
 
-  // Wajib ada minimal 4 section utama VitaeCraft: Summary, Education, Work Experience, Skills
+  // Wajib ada minimal 3 section utama VitaeCraft: Summary, Education, Skills
   const foundKeys = new Set(foundSections.map((s) => s.key));
-  const requiredKeys = ["summary", "education", "workExperience", "skills"];
+  const requiredKeys = ["summary", "education", "skills"];
   if (!requiredKeys.every((k) => foundKeys.has(k))) {
     throw new Error("INVALID_FORMAT");
   }
@@ -356,7 +356,10 @@ export function parseVitaeCraftLinesStrict(rawLines) {
         i += 1;
       }
     }
-    if (workItems.length > 0) cv.workExperience = workItems;
+    if (workItems.length > 0) {
+      cv.workExperience = workItems;
+      cv.config.workExperienceEnabled = true;
+    }
   }
 
   // 4. Projects (Opsional)

@@ -243,9 +243,6 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
   const hasHeadlineError = Boolean(errors.fullName || errors.phone || errors.email);
   const isSummaryComplete = Boolean(data.summary.trim());
   const isEducationComplete = data.education.some((e) => Boolean(e.institutionAndMajor.trim()));
-  const isWorkComplete = data.workExperience.some(
-    (w) => Boolean(w.company.trim()) && Boolean(w.role.trim())
-  );
   const isSkillsComplete = data.skills.some(
     (s) => Boolean(s.category.trim()) && Boolean(s.skills.trim())
   );
@@ -257,7 +254,6 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
   const headlineBadge = getRequiredBadgeInfo(isHeadlineComplete, hasHeadlineError, showValidationErrors, t.badges);
   const summaryBadge = getRequiredBadgeInfo(isSummaryComplete, Boolean(errors.summary), showValidationErrors, t.badges);
   const eduBadge = getRequiredBadgeInfo(isEducationComplete, Boolean(errors.education), showValidationErrors, t.badges);
-  const workBadge = getRequiredBadgeInfo(isWorkComplete, Boolean(errors.workExperience), showValidationErrors, t.badges);
   const skillsBadge = getRequiredBadgeInfo(isSkillsComplete, Boolean(errors.skills), showValidationErrors, t.badges);
 
   container.innerHTML = `
@@ -552,14 +548,21 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
         </div>
       </section>
 
-      <!-- 4. WORK EXPERIENCE (Wajib) -->
+      <!-- 4. WORK EXPERIENCE (Opsional) -->
       <section
         id="section-work"
         data-section-card="section-work"
-        class="${SECTION_CARD_BASE} ${getSectionBorderClasses("section-work", activeSection, showValidationErrors, Boolean(errors.workExperience))}"
+        class="${SECTION_CARD_BASE} ${getSectionBorderClasses("section-work", activeSection, showValidationErrors, false)}"
       >
         <div class="${SECTION_HEADER_BASE}">
-          <div class="flex items-center gap-3 min-w-0 flex-1">
+          <label for="toggle-work" class="inline-flex items-center gap-3 min-h-[44px] min-w-0 flex-1">
+            <input
+              id="toggle-work"
+              type="checkbox"
+              ${data.config.workExperienceEnabled ? "checked" : ""}
+              data-config-field="workExperienceEnabled"
+              class="w-5 h-5 shrink-0 rounded accent-white border border-white/50"
+            />
             <span class="${SECTION_ICON_CIRCLE}">
               ${getSectionIcon("section-work")}
             </span>
@@ -567,34 +570,30 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
               <h2 class="font-display text-base sm:text-[17px] font-bold text-white">${escapeHtml(t.work.title)}</h2>
               <p class="text-[13px] text-white/90 mt-0.5">${escapeHtml(t.work.desc)}</p>
             </div>
-          </div>
-          <span id="badge-work" class="${workBadge.cls}">${escapeHtml(workBadge.text)}</span>
+          </label>
+          <span id="badge-work" class="${OPTIONAL_BADGE_CLS}">${escapeHtml(t.badges.optional)}</span>
         </div>
 
+        ${data.config.workExperienceEnabled
+      ? `
         <div class="p-4 sm:p-5 space-y-4">
-        ${showValidationErrors && errors.workExperience
-      ? `<div role="alert" class="p-3 rounded-lg bg-[var(--status-red-soft)] border border-[var(--status-red)] text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(errors.workExperience)}</div>`
-      : ""
-    }
           ${data.workExperience
-      .map((work, index) => {
-        const itemError = showValidationErrors ? errors.workItems?.[work.id] : undefined;
-        return `
+      .map((work, index) => `
                 <div class="p-5 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)] space-y-3.5">
                   <div class="flex items-center justify-between gap-2">
                     <h3 class="text-[13px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                       ${escapeHtml(t.work.itemTitle(index + 1))}
                     </h3>
                     ${data.workExperience.length > 1
-            ? `<button type="button" data-action="delete-item" data-list="workExperience" data-id="${work.id}" aria-label="${escapeHtml(t.work.deleteAria(index + 1))}" title="${escapeHtml(t.work.deleteAria(index + 1))}" class="${DELETE_BTN}">${TRASH_ICON}</button>`
-            : ""
-          }
+          ? `<button type="button" data-action="delete-item" data-list="workExperience" data-id="${work.id}" aria-label="${escapeHtml(t.work.deleteAria(index + 1))}" title="${escapeHtml(t.work.deleteAria(index + 1))}" class="${DELETE_BTN}">${TRASH_ICON}</button>`
+          : ""
+        }
                   </div>
 
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label for="work-company-${work.id}" class="block text-[13px] font-semibold text-[var(--text-primary)] mb-1">
-                        ${escapeHtml(t.work.companyLabel)} <span class="text-[var(--status-red)]">*</span>
+                        ${escapeHtml(t.work.companyLabel)}
                       </label>
                       <input
                         id="work-company-${work.id}"
@@ -604,19 +603,13 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                         data-id="${work.id}"
                         data-field="company"
                         placeholder="${escapeHtml(t.work.companyPlaceholder)}"
-                        aria-required="true"
-                        aria-invalid="${Boolean(itemError?.company)}"
-                        class="${INPUT_BASE} ${itemError?.company ? "border-[var(--status-red)] bg-[var(--status-red-soft)]" : ""}"
+                        class="${INPUT_BASE}"
                       />
-                      ${itemError?.company
-            ? `<p class="mt-1 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(itemError.company)}</p>`
-            : ""
-          }
                     </div>
 
                     <div>
                       <label for="work-role-${work.id}" class="block text-[13px] font-semibold text-[var(--text-primary)] mb-1">
-                        ${escapeHtml(t.work.roleLabel)} <span class="text-[var(--status-red)]">*</span>
+                        ${escapeHtml(t.work.roleLabel)}
                       </label>
                       <input
                         id="work-role-${work.id}"
@@ -626,14 +619,8 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                         data-id="${work.id}"
                         data-field="role"
                         placeholder="${escapeHtml(t.work.rolePlaceholder)}"
-                        aria-required="true"
-                        aria-invalid="${Boolean(itemError?.role)}"
-                        class="${INPUT_BASE} ${itemError?.role ? "border-[var(--status-red)] bg-[var(--status-red-soft)]" : ""}"
+                        class="${INPUT_BASE}"
                       />
-                      ${itemError?.role
-            ? `<p class="mt-1 text-[13px] font-semibold text-[var(--status-red)]">${escapeHtml(itemError.role)}</p>`
-            : ""
-          }
                     </div>
                   </div>
 
@@ -675,8 +662,8 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                     </div>
                   </div>
                 </div>
-              `;
-      })
+              `
+      )
       .join("")}
 
           <button type="button" data-action="add-item" data-list="workExperience" class="${CHIP_ADD_BTN}">
@@ -684,6 +671,9 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
             <span>${escapeHtml(t.work.addBtn)}</span>
           </button>
         </div>
+        `
+      : ""
+    }
       </section>
 
       <!-- 5. PROJECTS (Opsional) -->
@@ -1222,7 +1212,7 @@ export function updateEditorMeta(container, { data, lang, errors, showValidation
     wordCountEl.textContent = t.summary.wordCount(count);
   }
 
-  // 2. Update 4 badge status wajib
+  // 2. Update 3 badge status wajib (Headline, Summary, Education, Skills)
   const isHeadlineComplete =
     Boolean(data.headline.fullName.trim()) &&
     Boolean(data.headline.phone.trim()) &&
@@ -1230,9 +1220,6 @@ export function updateEditorMeta(container, { data, lang, errors, showValidation
   const hasHeadlineError = Boolean(errors.fullName || errors.phone || errors.email);
   const isSummaryComplete = Boolean(data.summary.trim());
   const isEducationComplete = data.education.some((e) => Boolean(e.institutionAndMajor.trim()));
-  const isWorkComplete = data.workExperience.some(
-    (w) => Boolean(w.company.trim()) && Boolean(w.role.trim())
-  );
   const isSkillsComplete = data.skills.some(
     (s) => Boolean(s.category.trim()) && Boolean(s.skills.trim())
   );
@@ -1241,7 +1228,6 @@ export function updateEditorMeta(container, { data, lang, errors, showValidation
     ["#badge-headline", getRequiredBadgeInfo(isHeadlineComplete, hasHeadlineError, showValidationErrors, t.badges)],
     ["#badge-summary", getRequiredBadgeInfo(isSummaryComplete, Boolean(errors.summary), showValidationErrors, t.badges)],
     ["#badge-education", getRequiredBadgeInfo(isEducationComplete, Boolean(errors.education), showValidationErrors, t.badges)],
-    ["#badge-work", getRequiredBadgeInfo(isWorkComplete, Boolean(errors.workExperience), showValidationErrors, t.badges)],
     ["#badge-skills", getRequiredBadgeInfo(isSkillsComplete, Boolean(errors.skills), showValidationErrors, t.badges)],
   ];
 
@@ -1258,7 +1244,7 @@ export function updateEditorMeta(container, { data, lang, errors, showValidation
     "section-headline": hasHeadlineError,
     "section-summary": Boolean(errors.summary),
     "section-education": Boolean(errors.education),
-    "section-work": Boolean(errors.workExperience),
+    "section-work": false,
     "section-skills": Boolean(errors.skills),
   };
 

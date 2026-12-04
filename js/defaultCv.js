@@ -122,6 +122,7 @@ export function createEmptyCVData() {
       },
     ],
     config: {
+      workExperienceEnabled: false,
       projectsEnabled: false,
       organizationEnabled: false,
       mergeOrganizationIntoWork: false,
@@ -231,6 +232,7 @@ export const SAMPLE_CV_DATA = {
     },
   ],
   config: {
+    workExperienceEnabled: true,
     projectsEnabled: true,
     organizationEnabled: true,
     mergeOrganizationIntoWork: false,
@@ -339,6 +341,7 @@ export const SAMPLE_CV_DATA_EN = {
     },
   ],
   config: {
+    workExperienceEnabled: true,
     projectsEnabled: true,
     organizationEnabled: true,
     mergeOrganizationIntoWork: false,
@@ -407,28 +410,6 @@ export function validateCVData(data, lang = "id") {
     errors.education = v.eduMinOne;
     errors.educationItems = educationItems;
     missingMessages.push(v.eduMissing);
-  }
-
-  const workItems = {};
-  let validWorkCount = 0;
-
-  data.workExperience.forEach((item) => {
-    const hasCompany = Boolean(item.company.trim());
-    const hasRole = Boolean(item.role.trim());
-    if (hasCompany && hasRole) {
-      validWorkCount += 1;
-    } else {
-      workItems[item.id] = {
-        company: !hasCompany ? v.workCompanyRequired : undefined,
-        role: !hasRole ? v.workRoleRequired : undefined,
-      };
-    }
-  });
-
-  if (validWorkCount === 0) {
-    errors.workExperience = v.workMinOne;
-    errors.workItems = workItems;
-    missingMessages.push(v.workMissing);
   }
 
   const skillsItems = {};
@@ -557,8 +538,9 @@ export function getContactParts(data) {
     .filter(Boolean);
 }
 
-/** Mengambil daftar pengalaman kerja yang tidak kosong. */
+/** Mengambil daftar pengalaman kerja yang tidak kosong (jika section diaktifkan). */
 export function getCombinedWorkExperiences(data) {
+  if (!data.config?.workExperienceEnabled) return [];
   return data.workExperience.filter(
     (w) =>
       Boolean(w.company.trim()) ||

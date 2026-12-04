@@ -328,12 +328,15 @@ function handleLoadSample() {
   renderAll();
 }
 
-function handleConfirmReset() {
+function handleConfirmReset(showStatus = true) {
   const t = TRANSLATIONS[state.lang];
   state.cvData = createEmptyCVData();
   state.showValidationErrors = false;
   state.isResetModalOpen = false;
-  state.exportStatus = { type: "idle", message: t.status.formCleared };
+  state.exportStatus = {
+    type: "idle",
+    message: showStatus ? t.status.formCleared : "",
+  };
   resetBaselineSnapshot();
   try {
     window.sessionStorage.removeItem(STORAGE_KEY);
@@ -364,13 +367,6 @@ function focusFirstInvalidField() {
     const hasValidEdu = d.education.some((e) => Boolean(e.institutionAndMajor.trim()));
     if (!hasValidEdu && d.education[0]) {
       return focusEl(`edu-inst-${d.education[0].id}`);
-    }
-
-    const hasValidWork = d.workExperience.some(
-      (w) => Boolean(w.company.trim()) && Boolean(w.role.trim())
-    );
-    if (!hasValidWork && d.workExperience[0]) {
-      return focusEl(`work-company-${d.workExperience[0].id}`);
     }
 
     const hasValidSkills = d.skills.some(
@@ -476,6 +472,10 @@ function bindGlobalEvents() {
     }
   });
   dom.btnResetForm.addEventListener("click", () => {
+    if (!hasUnsavedChanges()) {
+      handleConfirmReset(false);
+      return;
+    }
     state.isResetModalOpen = true;
     renderChrome();
     dom.btnResetCancel.focus();
@@ -504,7 +504,7 @@ function bindGlobalEvents() {
     state.isResetModalOpen = false;
     renderChrome();
   });
-  dom.btnResetConfirm.addEventListener("click", handleConfirmReset);
+  dom.btnResetConfirm.addEventListener("click", () => handleConfirmReset(true));
   dom.resetModal.addEventListener("click", (e) => {
     if (e.target === dom.resetModal) {
       state.isResetModalOpen = false;
