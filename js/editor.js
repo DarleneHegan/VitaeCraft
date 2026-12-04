@@ -958,8 +958,8 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
               ${data.competitionExperience
         .map(
           (comp, index) => `
-                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end p-4 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
-                    <div class="sm:col-span-7">
+                  <div class="flex flex-col sm:flex-row sm:items-end gap-3 p-5 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+                    <div class="flex-1 min-w-0">
                       <label for="comp-name-${comp.id}" class="block text-[13px] font-semibold text-[var(--text-primary)] mb-1">
                         ${escapeHtml(t.competition.nameLabel(index + 1))}
                       </label>
@@ -974,7 +974,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                         class="${INPUT_BASE}"
                       />
                     </div>
-                    <div class="sm:col-span-3">
+                    <div class="w-full sm:w-44 shrink-0">
                       <label for="comp-year-${comp.id}" class="block text-[13px] font-semibold text-[var(--text-primary)] mb-1">
                         ${escapeHtml(t.competition.yearLabel)}
                       </label>
@@ -989,12 +989,10 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                         class="${INPUT_BASE}"
                       />
                     </div>
-                    <div class="sm:col-span-2 flex justify-end">
-                      ${data.competitionExperience.length > 1
-              ? `<button type="button" data-action="delete-item" data-list="competitionExperience" data-id="${comp.id}" aria-label="${escapeHtml(t.competition.deleteAria(index + 1))}" title="${escapeHtml(t.competition.deleteTitle)}" class="${DELETE_BTN}">${TRASH_ICON}</button>`
+                    ${data.competitionExperience.length > 1
+              ? `<div class="flex justify-end shrink-0"><button type="button" data-action="delete-item" data-list="competitionExperience" data-id="${comp.id}" aria-label="${escapeHtml(t.competition.deleteAria(index + 1))}" title="${escapeHtml(t.competition.deleteTitle)}" class="${DELETE_BTN}">${TRASH_ICON}</button></div>`
               : ""
             }
-                    </div>
                   </div>
                 `
         )
@@ -1042,8 +1040,8 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
               ${data.certifications
         .map(
           (cert, index) => `
-                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end p-4 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
-                    <div class="sm:col-span-3">
+                  <div class="flex flex-col sm:flex-row sm:items-end gap-3 p-5 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+                    <div class="w-full sm:w-[28%] shrink-0">
                       <label for="cert-issuer-${cert.id}" class="block text-[13px] font-semibold text-[var(--text-primary)] mb-1">
                         ${escapeHtml(t.certification.issuerLabel(index + 1))}
                       </label>
@@ -1058,7 +1056,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                         class="${INPUT_BASE}"
                       />
                     </div>
-                    <div class="sm:col-span-4">
+                    <div class="flex-1 min-w-0">
                       <label for="cert-name-${cert.id}" class="block text-[13px] font-semibold text-[var(--text-primary)] mb-1">
                         ${escapeHtml(t.certification.nameLabel(index + 1))}
                       </label>
@@ -1073,7 +1071,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                         class="${INPUT_BASE}"
                       />
                     </div>
-                    <div class="sm:col-span-3">
+                    <div class="w-full sm:w-44 shrink-0">
                       <label for="cert-date-${cert.id}" class="block text-[13px] font-semibold text-[var(--text-primary)] mb-1">
                         ${escapeHtml(t.certification.dateLabel)}
                       </label>
@@ -1088,12 +1086,10 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                         class="${INPUT_BASE}"
                       />
                     </div>
-                    <div class="sm:col-span-2 flex justify-end">
-                      ${data.certifications.length > 1
-              ? `<button type="button" data-action="delete-item" data-list="certifications" data-id="${cert.id}" aria-label="${escapeHtml(t.certification.deleteAria(index + 1))}" title="${escapeHtml(t.certification.deleteTitle)}" class="${DELETE_BTN}">${TRASH_ICON}</button>`
+                    ${data.certifications.length > 1
+              ? `<div class="flex justify-end shrink-0"><button type="button" data-action="delete-item" data-list="certifications" data-id="${cert.id}" aria-label="${escapeHtml(t.certification.deleteAria(index + 1))}" title="${escapeHtml(t.certification.deleteTitle)}" class="${DELETE_BTN}">${TRASH_ICON}</button></div>`
               : ""
             }
-                    </div>
                   </div>
                 `
         )
@@ -1141,8 +1137,8 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
           (skill, index) => {
             const itemError = showValidationErrors ? errors.skillsItems?.[skill.id] : undefined;
             return `
-                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start p-4 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
-                    <div class="sm:col-span-4">
+                  <div class="flex flex-col sm:flex-row sm:items-start gap-3 p-5 rounded-[22px] bg-[var(--bg-subtle)] border border-[var(--border-hairline)]">
+                    <div class="w-full sm:w-[36%] shrink-0">
                       <label for="skill-cat-${skill.id}" class="block text-[13px] font-semibold text-[var(--text-primary)] mb-1">
                         ${escapeHtml(t.skills.categoryLabel(index + 1))} <span class="text-[var(--status-red)]">*</span>
                       </label>
@@ -1164,7 +1160,7 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                           : ""
                       }
                     </div>
-                    <div class="sm:col-span-6">
+                    <div class="flex-1 min-w-0">
                       <label for="skill-list-${skill.id}" class="block text-[13px] font-semibold text-[var(--text-primary)] mb-1">
                         ${escapeHtml(t.skills.listLabel)} <span class="text-[var(--status-red)]">*</span>
                       </label>
@@ -1186,12 +1182,10 @@ export function renderEditor(container, { data, lang, errors, showValidationErro
                           : ""
                       }
                     </div>
-                    <div class="sm:col-span-2 flex justify-end sm:pt-6">
-                      ${data.skills.length > 1
-              ? `<button type="button" data-action="delete-item" data-list="skills" data-id="${skill.id}" aria-label="${escapeHtml(t.skills.deleteAria(index + 1))}" title="${escapeHtml(t.skills.deleteTitle)}" class="${DELETE_BTN}">${TRASH_ICON}</button>`
+                    ${data.skills.length > 1
+              ? `<div class="flex justify-end sm:pt-6 shrink-0"><button type="button" data-action="delete-item" data-list="skills" data-id="${skill.id}" aria-label="${escapeHtml(t.skills.deleteAria(index + 1))}" title="${escapeHtml(t.skills.deleteTitle)}" class="${DELETE_BTN}">${TRASH_ICON}</button></div>`
               : ""
             }
-                    </div>
                   </div>
                 `;
           }
